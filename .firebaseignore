@@ -1,0 +1,10 @@
+# Fichiers presents dans le depot mais inutiles en ligne.
+# Firebase ignore deja firebase.json, firestore.rules et les dossiers en point.
+docs/
+db/
+shots/
+build.sh
+README.md
+package.json
+package-lock.json
+vercel.json

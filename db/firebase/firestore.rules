@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// =============================================================================
+// Pulse - regles de securite Firestore
+// Modele par utilisateur : tout vit sous /users/{uid}/...
+// Le catalogue /resources est partage, en lecture seule.
+//
+// Deploiement : firebase deploy --only firestore:rules
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    // Champs obligatoires d un document profil
+    function validProfile(d) {
+      return d.keys().hasOnly(['prenom','nom','telephone','email','ville','timezone','createdAt'])
+             && (!d.keys().hasAny(['email']) || d.email is string)
+             && (!d.keys().hasAny(['telephone']) || d.telephone is string);
+    }
+    function validTaskModel(d) {
+      return d.keys().hasAll(['label','status'])
+             && d.label is string && d.label.size() > 0 && d.label.size() <= 140
+             && d.status in ['todo','done','skipped']
+             && (!d.keys().hasAny(['minutes']) || (d.minutes is int && d.minutes > 0 && d.minutes <= 480));
+    }
+
+    // ---------- profil ----------
+    match /users/{uid} {
+      allow read:   if isOwner(uid);
+      allow create: if isOwner(uid) && validProfile(request.resource.data);
+      allow update: if isOwner(uid) && validProfile(request.resource.data);
+      allow delete: if false;                    // la suppression du compte passe par une Cloud Function
+
+      // ---------- reglages & journee type ----------
+      match /settings/{doc} {
+        allow read, write: if isOwner(uid);
+      }
+      match /dayConfig/{doc} {
+        allow read, write: if isOwner(uid);
+      }
+
+      // ---------- journees  blocs  taches ----------
+      match /days/{jour} {
+        allow read, write: if isOwner(uid);
+
+        match /blocks/{blockId} {
+          allow read, write: if isOwner(uid);
+
+          match /tasks/{taskId} {
+            allow read: if isOwner(uid);
+            allow create, update: if isOwner(uid) && validTaskModel(request.resource.data);
+            allow delete: if isOwner(uid);
+          }
+        }
+      }
+
+      // ---------- objectifs ----------
+      match /goals/{goalId} {
+        allow read, write: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.weekly is int
+          && request.resource.data.weekly >= 1
+          && request.resource.data.weekly <= 21;
+
+        match /logs/{logId} {
+          allow read, write: if isOwner(uid);
+        }
+      }
+
+      // ---------- ressources consommees & rapports ----------
+      match /resourceDone/{resourceId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /reports/{jour} {
+        allow read: if isOwner(uid);
+        allow write: if false;                   // ecrit uniquement par la Cloud Function
+      }
+    }
+
+    // ---------- catalogue partage ----------
+    match /resources/{resourceId} {
+      allow read: if signedIn();
+      allow write: if false;                     // curation en back-office (Admin SDK)
+    }
+
+    // ---------- tout le reste est ferme ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

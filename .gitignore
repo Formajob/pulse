@@ -1,0 +1,21 @@
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Dépendances & build locaux
+node_modules/
+.vercel/
+.supabase/
+*.log
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Le build est committé (index.html est le site statique servi par Vercel),
+# mais on garde les artefacts temporaires hors du dépôt :
+tmp/
+*.bak

@@ -1,0 +1,16 @@
+{
+  "name": "pulse",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Pulse — ta journée, ton niveau. Prototype + schéma de données (pulse.acx.ma)",
+  "scripts": {
+    "build": "bash build.sh",
+    "check": "node --check app.js",
+    "dev": "npx serve . -l 3000",
+    "db:link": "supabase link --project-ref $SUPABASE_PROJECT_REF",
+    "db:push": "supabase db push",
+    "db:diff": "supabase db diff -f pulse"
+  },
+  "devDependencies": {},
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,25 @@
+name: build & check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Vérifier la syntaxe
+        run: node --check app.js
+
+      - name: Reconstruire index.html
+        run: bash build.sh
+
+      - name: Le build committé est-il à jour ?
+        run: git diff --exit-code -- index.html || (echo "index.html n'est pas à jour : lance ./build.sh et commit" && exit 1)
