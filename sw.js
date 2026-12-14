@@ -1,5 +1,5 @@
 /* Pulse — service worker minimal : app shell hors-ligne */
-const VERSION = 'pulse-v5-1';
+const VERSION = 'pulse-v7-1';
 const SHELL = [
   './',
   './index.html',

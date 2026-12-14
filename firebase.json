@@ -2,10 +2,14 @@
   "$schema": "https://raw.githubusercontent.com/firebase/firebase-tools/master/schema/firebase-config.json",
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "db/**", "docs/**", "shots/**", "*.sh", "*.js", "src.html", "package*.json", "README.md"],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "db/**", "docs/**", "shots/**", "build.sh", "app.js", "src.html", "package*.json", "vercel.json", "README.md"],
     "cleanUrls": true,
     "rewrites": [{ "source": "**", "destination": "/index.html" }],
     "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache, max-age=0" }]
+      },
       {
         "source": "**/*.@(html|js)",
         "headers": [{ "key": "Cache-Control", "value": "max-age=0, must-revalidate" }]

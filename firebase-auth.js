@@ -1,60 +1,105 @@
 /* =============================================================================
-   Pulse — authentification par lien magique (Firebase Auth)
+   Pulse — authentification Firebase
    -----------------------------------------------------------------------------
-   Import uniquement en module ES :
-     <script type="module" src="firebase-auth.js"></script>
+   Deux parcours, same account system:
+     • email + mot de passe  (fonctionne sur le plan gratuit, sans carte)
+     • lien magique          (5 envois/jour sur Spark, 25 000 sur Blaze)
 
-   ⚠️ Version du SDK : reprends celle affichée par la console Firebase
-      (« Ajouter Firebase à ton app »). Ici 11.6.0.
+   Chargé en module par firebase-boot.js, qui expose window.PulseCloud.
    ============================================================================= */
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
 import {
   getAuth, setPersistence, browserLocalPersistence,
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  sendPasswordResetEmail, updateProfile,
   onAuthStateChanged, signOut
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 import { firebaseConfig, estConfigure, URL_RETOUR } from './firebase-config.js';
 
-const CLE_EMAIL = 'pulse.email';
+export { estConfigure };
 
+const CLE_EMAIL = 'pulse.email';
 let app = null, auth = null, db = null;
 
-/** Initialise Firebase une seule fois. Renvoie null si la config n'est pas remplie. */
+/** Initialise Firebase une seule fois. null si la config n'est pas remplie. */
 export function initFirebase() {
   if (!estConfigure) return null;
   if (app) return { app, auth, db };
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
-  auth.languageCode = 'fr';                 // emails en français
+  auth.languageCode = 'fr';
   setPersistence(auth, browserLocalPersistence).catch(() => {});
   db = getFirestore(app);
   return { app, auth, db };
 }
 
-/** 1) Envoie le lien magique. Renvoie true si l'email est parti. */
+/* ---------- messages d'erreur en francais ---------- */
+const MSG = {
+  'auth/invalid-email': 'Cette adresse email n’est pas valide.',
+  'auth/missing-password': 'Entre un mot de passe.',
+  'auth/weak-password': 'Mot de passe trop court : 6 caractères minimum.',
+  'auth/email-already-in-use': 'Ce compte existe déjà — utilise « J’ai déjà un compte ».',
+  'auth/invalid-credential': 'Email ou mot de passe incorrect.',
+  'auth/wrong-password': 'Mot de passe incorrect.',
+  'auth/user-not-found': 'Aucun compte avec cet email.',
+  'auth/too-many-requests': 'Trop de tentatives. Réessaie dans quelques minutes.',
+  'auth/network-request-failed': 'Pas de réseau. Réessaie quand la connexion revient.',
+  'auth/unauthorized-continue-uri': 'Domaine non autorisé dans Firebase (Authorized domains).',
+  'auth/invalid-action-code': 'Ce lien a déjà servi ou a expiré (1 h).',
+  'auth/operation-not-allowed': 'Active « Email/Password » dans la console Firebase.'
+};
+export function messageErreur(e) {
+  const code = (e && (e.code || e.message)) || '';
+  return MSG[code] || 'Erreur : ' + (e && e.message ? e.message : code);
+}
+
+/* ============================ EMAIL + MOT DE PASSE ======================== */
+
+export async function creerCompte(email, mdp, prenom) {
+  const f = initFirebase();
+  if (!f) throw new Error('Firebase non configuré');
+  const mail = String(email || '').trim().toLowerCase();
+  const res = await createUserWithEmailAndPassword(f.auth, mail, mdp);
+  if (prenom) await updateProfile(res.user, { displayName: prenom }).catch(() => {});
+  await creerProfil(res.user, prenom);
+  return res.user;
+}
+
+export async function connexion(email, mdp) {
+  const f = initFirebase();
+  if (!f) throw new Error('Firebase non configuré');
+  const res = await signInWithEmailAndPassword(f.auth, String(email || '').trim().toLowerCase(), mdp);
+  await creerProfil(res.user);
+  return res.user;
+}
+
+export async function motDePasseOublie(email) {
+  const f = initFirebase();
+  if (!f) throw new Error('Firebase non configuré');
+  await sendPasswordResetEmail(f.auth, String(email || '').trim().toLowerCase());
+  return true;
+}
+
+/* ================================ LIEN MAGIQUE ============================ */
+
 export async function envoyerLien(email, prenom) {
   const f = initFirebase();
-  if (!f) throw new Error('Firebase non configuré (firebase-config.js)');
+  if (!f) throw new Error('Firebase non configuré');
   const propre = String(email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(propre)) throw new Error('invalid-email');
-
   await sendSignInLinkToEmail(f.auth, propre, {
     url: URL_RETOUR + '?mode=signin',
     handleCodeInApp: true
   });
-
   localStorage.setItem(CLE_EMAIL, propre);
   if (prenom) localStorage.setItem('pulse.prenom', prenom);
   return true;
 }
 
-/**
- * 2) À appeler au démarrage : si l'URL contient un oobCode, termine la connexion.
- *    Renvoie l'utilisateur connecté, ou null.
- */
+/** À appeler au démarrage : termine la connexion si l'URL contient un oobCode. */
 export async function finaliserConnexion() {
   const f = initFirebase();
   if (!f) return null;
@@ -62,57 +107,55 @@ export async function finaliserConnexion() {
 
   let email = localStorage.getItem(CLE_EMAIL);
   if (!email) {
-    // Lien ouvert sur un autre appareil / navigateur : Firebase exige l'email.
     email = window.prompt('Confirme l’adresse email utilisée pour recevoir le lien :') || '';
     if (!email) return null;
   }
-
-  try {
-    const res = await signInWithEmailLink(f.auth, email.trim().toLowerCase(), location.href);
-    localStorage.removeItem(CLE_EMAIL);
-    await creerProfilSiBesoin(res.user);
-    // Nettoie l'URL (retire ?apiKey=…&oobCode=…)
-    window.history.replaceState({}, document.title, location.pathname);
-    return res.user;
-  } catch (e) {
-    console.error('[Pulse] lien magique :', e.code || e.message);
-    throw e;
-  }
+  const res = await signInWithEmailLink(f.auth, email.trim().toLowerCase(), location.href);
+  localStorage.removeItem(CLE_EMAIL);
+  await creerProfil(res.user);
+  window.history.replaceState({}, document.title, location.pathname);
+  return res.user;
 }
 
-/** Crée le document users/{uid} au premier passage (les règles autorisent ce create). */
-export async function creerProfilSiBesoin(user) {
+/* ================================= PROFIL ================================= */
+
+export async function creerProfil(user, prenom) {
   const f = initFirebase();
   if (!f || !user) return;
   const ref = doc(f.db, 'users', user.uid);
   const snap = await getDoc(ref);
-  if (snap.exists()) return;
-  await setDoc(ref, {
-    prenom: localStorage.getItem('pulse.prenom') || '',
-    nom: '',
-    telephone: '',
-    email: user.email || '',
-    ville: 'Casablanca',
-    timezone: 'Africa/Casablanca',
+  if (snap.exists()) return snap.data();
+  const data = {
+    prenom: prenom || localStorage.getItem('pulse.prenom') || '',
+    nom: '', telephone: '', email: user.email || '',
+    ville: 'Casablanca', timezone: 'Africa/Casablanca',
     createdAt: serverTimestamp()
-  });
+  };
+  await setDoc(ref, data);
+  return data;
 }
 
-/** 3) Observer l'état de connexion. */
+export async function profil(uid) {
+  const f = initFirebase();
+  if (!f) return null;
+  const snap = await getDoc(doc(f.db, 'users', uid));
+  return snap.exists() ? snap.data() : null;
+}
+
+/* ============================ SESSION & SORTIE ============================ */
+
 export function surConnexion(cb) {
   const f = initFirebase();
   if (!f) { cb(null); return () => {}; }
   return onAuthStateChanged(f.auth, cb);
 }
 
-/** 4) Se déconnecter. */
 export async function deconnexion() {
   const f = initFirebase();
   if (f) await signOut(f.auth);
   localStorage.removeItem(CLE_EMAIL);
 }
 
-/** Raccourci pratique pour le reste de l'app. */
 export function utilisateurCourant() {
   const f = initFirebase();
   return f ? f.auth.currentUser : null;

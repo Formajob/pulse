@@ -174,6 +174,30 @@ Résultat : une URL `https://acx-pulse.web.app`. Ouvre-la : c'est Pulse, install
 5. Reviens dans Firebase → **Vérifier** (*Verify*). Propagation : 10 min à 24 h.
 6. Le certificat SSL est émis automatiquement une fois le domaine validé.
 
+**Les deux enregistrements sont obligatoires, et ils ne servent pas à la même chose :**
+
+| Type | Nom | Valeur | Rôle |
+|---|---|---|---|
+| `TXT` | `pulse.acx.ma` | `hosting-site=acx-pulse` | prouver que le domaine est à toi |
+| `CNAME` | `pulse.acx.ma` | `acx-pulse.web.app` | amener le trafic vers Firebase |
+
+⚠️ Le TXT seul ne suffit pas : Firebase continue d'afficher « Enregistrements pas encore
+détectés ». Vérifie les deux depuis un terminal :
+
+```bash
+nslookup -type=TXT pulse.acx.ma
+nslookup -type=CNAME pulse.acx.ma
+```
+
+**Si ton hébergeur refuse le CNAME** (impossible de le créer à côté du TXT sur le même nom) :
+ouvre le mode **Avancé** dans la fenêtre Firebase, il affiche deux adresses `A` à créer à la
+place du CNAME — typiquement `151.101.1.195` et `151.101.65.195`. Elles cohabitent sans
+problème avec le TXT.
+
+La fenêtre Firebase garde en cache le dernier contrôle : après avoir ajouté l'enregistrement,
+attends 5 à 15 min, ferme la fenêtre et rouvre-la (« Valider » relance la vérification).
+Le TXT doit rester en place ensuite : Firebase le revérifie périodiquement.
+
 > Alternative : garder Vercel. Dans ce cas, saute l'étape 12-13 et déploie avec `vercel --prod`
 > (le `vercel.json` est déjà là). **Mais** il faudra ajouter le domaine Vercel dans
 > *Authorized domains* (étape 5), sinon le lien magique échouera.
