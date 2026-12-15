@@ -4,11 +4,14 @@
    Le prototype garde tout son etat dans localStorage (mode hors ligne).
    Ici on le recopie dans Firestore des qu'un compte est connecte :
 
-     users/{uid}              profil (prenom, nom, ville, email…)
-     settings/main            reglages (rappels, rapports)
-     dayConfig/main           configuration de la journee (sommeil, priere…)
-     days/{YYYY-MM-DD}        blocs + taches cochees du jour
-     goals/{cle}              objectifs
+     users/{uid}                        profil (prenom, nom, ville, email…)
+     users/{uid}/settings/main          reglages (rappels, rapports)
+     users/{uid}/dayConfig/main         configuration de la journee
+     users/{uid}/days/{YYYY-MM-DD}      blocs + taches cochees du jour
+     users/{uid}/goals/{cle}            objectifs
+
+   Les regles de securite declarent ces collections SOUS /users/{uid} :
+   ecrire a la racine donnerait « permission-denied ».
 
    Ecriture differee (1,2 s) et differentielle : seuls les documents qui ont
    change sont envoyes. Toute erreur reseau laisse l'app fonctionner en local.
@@ -44,10 +47,10 @@ export async function charger(uid) {
   try {
     const [p, s, c, j, g] = await Promise.all([
       getDoc(doc(db, 'users', uid)),
-      getDoc(doc(db, 'settings', 'main')),
-      getDoc(doc(db, 'dayConfig', 'main')),
-      getDoc(doc(db, 'days', cleJour())),
-      getDocs(collection(db, 'goals'))
+      getDoc(doc(db, 'users', uid, 'settings', 'main')),
+      getDoc(doc(db, 'users', uid, 'dayConfig', 'main')),
+      getDoc(doc(db, 'users', uid, 'days', cleJour())),
+      getDocs(collection(db, 'users', uid, 'goals'))
     ]);
     const goals = [];
     g.forEach(function (d) { goals.push(Object.assign({ key: d.id }, d.data())); });
@@ -87,12 +90,12 @@ async function envoyer(uid, paquet) {
     const jour = cleJour();
     const docs = [];
     if (paquet.profile) docs.push(['users/' + uid, paquet.profile]);
-    if (paquet.settings) docs.push(['settings/main', paquet.settings]);
-    if (paquet.config) docs.push(['dayConfig/main', paquet.config]);
-    if (paquet.day) docs.push(['days/' + jour, paquet.day]);
+    if (paquet.settings) docs.push(['users/' + uid + '/settings/main', paquet.settings]);
+    if (paquet.config) docs.push(['users/' + uid + '/dayConfig/main', paquet.config]);
+    if (paquet.day) docs.push(['users/' + uid + '/days/' + jour, paquet.day]);
     (paquet.goals || []).forEach(function (g) {
       const cle = g.key || g.id;
-      if (cle) docs.push(['goals/' + cle, g]);
+      if (cle) docs.push(['users/' + uid + '/goals/' + cle, g]);
     });
 
     const lot = writeBatch(db);
@@ -101,7 +104,8 @@ async function envoyer(uid, paquet) {
       const txt = JSON.stringify(d[1]);
       if (empreintes[d[0]] === txt) return;      // inchange : on n'envoie pas
       empreintes[d[0]] = txt;
-      lot.set(doc(db, d[0].split('/')[0], d[0].split('/').slice(1).join('/')), d[1], { merge: true });
+      const seg = d[0].split('/');
+      lot.set(doc(db, seg[0], seg.slice(1).join('/')), d[1], { merge: true });
       n++;
     });
     if (n) await lot.commit();

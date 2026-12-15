@@ -40,6 +40,7 @@ const ICONS = {
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>',
   layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
   refresh:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>',
+  drag:'<path d="M8 7 4 12l4 5M16 7l4 5-4 5M4 12h16"/>',
   pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
   minus:'<path d="M5 12h14"/>',
   trash:'<path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/>',
@@ -236,10 +237,10 @@ function defaultConfig(){
 }
 function freshState(){
   return {
-    view:'today', onboarded:false, sel:null, bub:null, intro:false, resFilter:'all',
+    view:'today', onboarded:false, sel:null, bub:null, intro:false, resFilter:'all', showReal:true,
     user:{ prenom:'', nom:'', tel:'', email:'', ville:'Casablanca' },
     config: defaultConfig(),
-    goals:[], blocks:[], done:{}, skipped:{}, resDone:{}, reports:[],
+    goals:[], blocks:[], done:{}, skipped:{}, resDone:{}, reports:[], history:{},
     settings:{ remMorning:true, remNext:true, remPrayer:true, remEvening:true, emailDaily:true, emailWeekly:true, emailHour:'21:00' },
     ob: freshOb()
   };
@@ -274,6 +275,7 @@ let state = freshState();
    Corrige les valeurs "chaine" qui produisaient des totaux absurdes (ex. 1.49e+32 h). */
 function sanitizeState(){
   if(!state || typeof state !== 'object') return;
+  if(!state.history || typeof state.history !== 'object' || Array.isArray(state.history)) state.history = {};
   const cfg = state.config = (state.config && typeof state.config === 'object') ? state.config : {};
   const sl = (cfg.sleep && typeof cfg.sleep === 'object') ? cfg.sleep : {};
   cfg.sleep = nightNormalize(sl.wake, sl.sleep);
@@ -348,7 +350,23 @@ function sanitizeState(){
 
 }
 
+function recordHistory(){
+  if(!state.onboarded || !state.blocks.length) return;
+  if(!state.history || typeof state.history !== 'object') state.history = {};
+  const t = todayTotals();
+  const min = {};
+  state.blocks.forEach(function(b){
+    b.tasks.forEach(function(tk){
+      if(!state.done[tk.id]) return;
+      min[b.skill] = Math.round((min[b.skill] || 0) + clamp(num(tk.d), 0, 480));
+    });
+  });
+  const prev = state.history[dateKey()] || {};
+  if(prev.score === t.score && prev.done === t.done && prev.total === t.total) return;
+  state.history[dateKey()] = { score:t.score, done:t.done, total:t.total, min:min, upd:Date.now() };
+}
 function save(){
+  recordHistory();
   try { const c = Object.assign({}, state, { bub:null, sel:null }); store.set(STORE_KEY, JSON.stringify(c)); } catch(e){}
   if(typeof CLOUD !== 'undefined' && CLOUD.user){
     const c = cloud();
@@ -454,6 +472,37 @@ function buildDay(opts){
 
   const wins = free.map(w => w.slice());
   const placed = [];
+
+  /* 1. les blocs que l'utilisateur a déplacés à la main passent en premier */
+  const anchored = items.filter(function(it){
+    const o = configItem(it.id);
+    return o && typeof o.anchor === 'number' && isFinite(o.anchor);
+  });
+  anchored.forEach(function(it){
+    const T = configItem(it.id).anchor;
+    /* a) la fenêtre contient exactement l'heure demandée */
+    for(let i=0;i<wins.length;i++){
+      const w = wins[i];
+      if(T >= w[0] && T + it.dur <= w[1]){
+        placed.push(Object.assign({}, it, { start:T, end:T + it.dur }));
+        const morceaux = [[w[0], T - 10], [T + it.dur + 10, w[1]]].filter(function(x){ return x[0] <= x[1] - 5; });
+        wins.splice.apply(wins, [i, 1].concat(morceaux));
+        return;
+      }
+    }
+    /* b) sinon : la première place libre après l'heure demandée */
+    for(let i=0;i<wins.length;i++){
+      const w = wins[i];
+      if(w[0] >= T && w[0] + it.dur <= w[1]){
+        placed.push(Object.assign({}, it, { start:w[0], end:w[0] + it.dur }));
+        const morceaux = [[w[0] + it.dur + 10, w[1]]].filter(function(x){ return x[1] - x[0] >= 5; });
+        wins.splice.apply(wins, [i, 1].concat(morceaux));
+        return;
+      }
+    }
+  });
+  items = items.filter(function(it){ return anchored.indexOf(it) === -1; });
+
   items.forEach(function(it){
     for(let i=0;i<wins.length;i++){
       const w = wins[i];
@@ -501,21 +550,87 @@ function nowInDay(){ const m = nowMins(); const { t0, t1 } = daySpan(); return (
 function nextBlock(){ const m = nowInDay(); return state.blocks.find(b => b.end > m) || null; }
 function currentBlock(){ const m = nowInDay(); return state.blocks.find(b => b.start <= m && b.end > m) || null; }
 function selectedBlock(){ return state.blocks.find(b => b.id === state.sel) || currentBlock() || nextBlock() || state.blocks[0] || null; }
-const SEED_HISTORY = [{back:6,score:67},{back:5,score:56},{back:4,score:89},{back:3,score:44},{back:2,score:78},{back:1,score:62}];
+function histFor(key){ return (state.history && state.history[key]) || null; }
 function streak(){
-  const t = todayTotals();
-  let s = (t.total && t.score >= 55) ? 1 : 0;
-  for(let i = SEED_HISTORY.length-1; i >= 0; i--){ if(SEED_HISTORY[i].score >= 55) s++; else break; }
+  /* jours consécutifs à ≥ 55 %, en partant d'aujourd'hui (ou d'hier si la journée commence) */
+  const seuil = 55;
+  let s = 0, i = 0;
+  const todayScore = todayTotals();
+  if(todayScore.total && todayScore.score >= seuil) s = 1;
+  else if(todayScore.total) i = 1;   /* aujourd'hui raté : la série s'arrête, on regarde à partir d'hier */
+  for(; i < 120; i++){
+    const h = histFor(i === 0 ? dateKey() : dayKeyBack(i));
+    if(!h || !h.total) break;
+    if(h.score >= seuil){ if(i > 0) s++; } else break;
+  }
   return s;
 }
+function moyenneJours(n){
+  let sum = 0, c = 0;
+  for(let i = 0; i < (n || 7); i++){
+    const k = i === 0 ? dateKey() : dayKeyBack(i);
+    const h = i === 0 ? Object.assign({}, todayTotals()) : histFor(k);
+    if(h && h.total){ sum += h.score; c++; }
+  }
+  return c ? Math.round(sum / c) : 0;
+}
 function historyRows(){
-  const t = todayTotals(), total = Math.max(1, t.total);
-  const rows = SEED_HISTORY.map(function(h){
-    return { key:dayKeyBack(h.back), label:frShort(new Date(Date.now()-h.back*86400000)),
-             done:Math.round(total*h.score/100), total:total, score:h.score };
-  });
-  rows.push({ key:dayKeyBack(0), label:'Aujourd’hui', done:t.done, total:t.total, score:t.score, today:true });
+  const rows = [];
+  for(let i = 6; i >= 0; i--){
+    const key = i === 0 ? dateKey() : dayKeyBack(i);
+    const h = i === 0 ? Object.assign({}, todayTotals()) : histFor(key);
+    const d = new Date(); d.setDate(d.getDate() - i);
+    rows.push({ key:key, label:frShort(d), done:h ? h.done : 0, total:h ? h.total : 0,
+                score:h && h.total ? h.score : 0, vide:!(h && h.total), today:i === 0 });
+  }
   return rows;
+}
+/* temps réalisé par activité sur les n derniers jours */
+function tempsParActivite(n){
+  const tot = {};
+  for(let i = 0; i < (n || 7); i++){
+    const key = i === 0 ? dateKey() : dayKeyBack(i);
+    let h = histFor(key);
+    if(i === 0){ recordHistory(); h = histFor(key); }
+    if(!h || !h.min) continue;
+    Object.keys(h.min).forEach(function(k){ tot[k] = (tot[k] || 0) + h.min[k]; });
+  }
+  return Object.keys(tot).map(function(k){ return { skill:k, min:tot[k] }; })
+    .sort(function(a,b){ return b.min - a.min; });
+}
+function heatmapHTML(){
+  /* 5 semaines x 7 jours, du lundi au dimanche */
+  const cells = [];
+  const today = new Date();
+  const decal = (today.getDay() + 6) % 7;            /* 0 = lundi */
+  const debut = new Date(today); debut.setDate(today.getDate() - decal - 28);
+  for(let i = 0; i < 35; i++){
+    const d = new Date(debut); d.setDate(debut.getDate() + i);
+    const key = dateKey(d);
+    const futur = d > today;
+    const h = key === dateKey() ? Object.assign({}, todayTotals()) : histFor(key);
+    const sc = h && h.total ? h.score : null;
+    cells.push({ key:key, d:d, futur:futur, score:sc });
+  }
+  const coul = function(sc){
+    if(sc === null) return '#F3EDE2';
+    if(sc >= 80) return '#0E8F84';
+    if(sc >= 65) return '#5FA34C';
+    if(sc >= 55) return '#F5A623';
+    if(sc >= 30) return '#F2915C';
+    return '#F2603C';
+  };
+  return '<div class="heat">' +
+    cells.map(function(c){
+      const op = c.futur ? '.35' : '1';
+      const bg = c.futur ? '#F7F2E9' : coul(c.score);
+      return '<span class="heat-c" style="background:'+bg+';opacity:'+op+'" title="'+
+        (c.d.getDate()+'/'+(c.d.getMonth()+1)) + ' · ' + (c.score === null ? 'aucune donnée' : c.score+' %')+'"></span>';
+    }).join('') + '</div>' +
+    '<div class="heat-lg"><span><i style="background:#F2603C"></i>&lt; 30 %</span>' +
+      '<span><i style="background:#F5A623"></i>55 %</span>' +
+      '<span><i style="background:#5FA34C"></i>65 %</span>' +
+      '<span><i style="background:#0E8F84"></i>80 % +</span></div>';
 }
 function planStats(){
   const planned = state.blocks.reduce((a,b) => a + Math.max(0, num(b.end) - num(b.start)), 0);
@@ -528,6 +643,50 @@ function planStats(){
          '<span><b>'+fmtDur(doneMin)+'</b> réalisées</span>';
 }
 
+/* ---------- 7 quater. Vue Compte : connexion + profil ---------- */
+function pfField(label, key, val, type){
+  return '<label class="f" style="margin:0"><span>'+label+'</span>' +
+    '<input class="f" type="'+(type||'text')+'" data-prof="'+key+'" value="'+esc(val||'')+'"/></label>';
+}
+function profilFormHTML(){
+  const u = state.user;
+  return '<p class="kicker">Mes informations</p>' +
+    '<p class="muted" style="margin:0 0 12px;font-size:12px">Ces informations personnalisent tes blocs et tes rapports. Elles sont enregistrées sur ton compte.</p>' +
+    '<div class="pick-grid" style="margin-bottom:12px">' +
+      pfField('Prénom','prenom',u.prenom) + pfField('Nom','nom',u.nom) +
+      pfField('Téléphone','tel',u.tel,'tel') + pfField('Email des rapports','email',u.email,'email') +
+    '</div>' +
+    '<label class="f" style="margin:0 0 12px"><span>Ville</span><select class="f" data-prof="ville">' +
+      Object.keys(CITY_PRESETS).map(function(v){ return '<option value="'+v+'"'+(u.ville===v?' selected':'')+'>'+v+'</option>'; }).join('') +
+    '</select></label>' +
+    '<button class="btn dark" data-act="prof:save">'+icon('check',14)+' Enregistrer mes informations</button>';
+}
+function compteViewHTML(){
+  const c = cloud();
+  let s = '<div style="max-width:620px;margin:0 auto">';
+  if(state.firstRun){
+    s += '<div class="card pad" style="margin-bottom:16px;border:1px solid #FFCFA8">' +
+         '<p class="kicker">Dernière étape</p>' +
+         '<h2 class="serif" style="font-size:22px;margin:6px 0 8px">Bienvenue ' + esc(state.user.prenom||'') + ' !</h2>' +
+         '<p class="muted" style="margin:0 0 12px;font-size:13px">Crée ton compte pour <b>sauvegarder ta journée</b> et la retrouver sur ton téléphone. ' +
+         'Sans compte, elle reste sur cet appareil uniquement.</p>' +
+         '<button class="btn ghost" data-act="firstrun:later">Plus tard — voir mon cercle</button></div>';
+  }
+  s += '<div class="card pad" style="margin-bottom:16px"><p class="kicker">Mon compte</p>' +
+       (c && c.estConfigure
+         ? compteHTML().replace('<p class="kicker">Compte & sauvegarde</p>','')
+         : compteHTML().replace('<p class="kicker">Compte & sauvegarde</p>','')) +
+       '</div>';
+  s += '<div class="card pad">' + profilFormHTML() + '</div>';
+  s += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
+       (state.onboarded
+         ? '<button class="btn ghost" data-act="view" data-id="today">← Retour à aujourd’hui</button>' +
+           '<button class="btn ghost" data-act="view" data-id="cfg">Réglages</button>'
+         : '<button class="btn ghost" data-act="view" data-id="ob">← Retour à l’inscription</button>') + '</div>';
+  s += '</div>';
+  return s;
+}
+
 /* ---------- 7 ter. Compte & synchronisation ---------- */
 const CLOUD = { pret:false, user:null, statut:null, chargement:false };
 const AUTH  = { email:'', mdp:'', msg:'', err:false, busy:false };
@@ -537,11 +696,18 @@ function cloudActif(){ const c = cloud(); return !!(c && c.estConfigure); }
 
 /* Ce qui part vers Firestore. Le profil n'envoie que les champs autorises
    par les regles (users/{uid} a une liste blanche : pas de updatedAt). */
+/* on ne pousse que 60 jours d'historique, compactes */
+function tailleHistorique(h){
+  const out = {}, keys = Object.keys(h || {}).sort().slice(-60);
+  keys.forEach(function(k){ out[k] = h[k]; });
+  return out;
+}
 function paquetEtat(){
   return {
     profile: { prenom:state.user.prenom||'', nom:state.user.nom||'', telephone:state.user.tel||'',
                email:state.user.email||'', ville:state.user.ville||'', timezone:'Africa/Casablanca' },
-    settings: Object.assign({}, state.settings, { updatedAt:Date.now() }),
+    settings: Object.assign({}, state.settings, { updatedAt:Date.now(),
+                history: tailleHistorique(state.history) }),
     config:   Object.assign({}, state.config,   { updatedAt:Date.now() }),
     day: { blocks:state.blocks,
            done:    Object.keys(state.done||{}).filter(function(k){ return state.done[k]; }),
@@ -621,9 +787,20 @@ async function chargerCloud(uid){
   CLOUD.chargement = true; render();
   const d = await c.charger(uid);
   CLOUD.chargement = false;
-  if(d && d.vide === false && state.onboarded){
+  if(d && d.vide === false){
     if(d.config)   state.config = Object.assign({}, state.config, d.config);
-    if(d.settings) state.settings = Object.assign({}, state.settings, d.settings);
+    if(d.settings){
+      const hCloud = d.settings.history && typeof d.settings.history === 'object' ? d.settings.history : null;
+      state.settings = Object.assign({}, state.settings, d.settings);
+      if(hCloud){
+        state.history = state.history || {};
+        Object.keys(hCloud).forEach(function(k){
+          const loc = state.history[k], dist = hCloud[k];
+          if(!dist || typeof dist !== 'object') return;
+          if(!loc || (dist.upd || 0) > (loc.upd || 0)) state.history[k] = dist;
+        });
+      }
+    }
     if(d.day && Array.isArray(d.day.blocks) && d.day.blocks.length){
       const versMap = function(v){
         if(Array.isArray(v)){ const o = {}; v.forEach(function(k){ o[k] = true; }); return o; }
@@ -636,6 +813,7 @@ async function chargerCloud(uid){
     if(d.profile) state.user = { prenom:d.profile.prenom||state.user.prenom, nom:d.profile.nom||state.user.nom,
                                  tel:d.profile.telephone||state.user.tel, email:d.profile.email||state.user.email,
                                  ville:d.profile.ville||state.user.ville };
+    if(d.config){ state.onboarded = true; state.view = 'today'; }
     sanitizeState(); save();
     toast('Journée synchronisée depuis ton compte');
   } else if(d && d.vide !== false){
@@ -670,7 +848,7 @@ const NAV = [
 ];
 function render(){
   const app = document.getElementById('app');
-  if(!state.onboarded){ app.innerHTML = '<div id="topbar"></div>' + onboardingHTML(); return; }
+  if(!state.onboarded && state.view !== 'compte'){ app.innerHTML = '<div id="topbar"></div>' + onboardingHTML(); return; }
   const u = state.user;
   const initials = ((u.prenom||'E').slice(0,1) + (u.nom? u.nom.slice(0,1) : '')).toUpperCase();
   let body = '';
@@ -678,6 +856,7 @@ function render(){
   else if(state.view === 'goals') body = goalsHTML();
   else if(state.view === 'res') body = resHTML();
   else if(state.view === 'track') body = trackHTML();
+  else if(state.view === 'compte') body = compteViewHTML();
   else body = cfgHTML();
 
   app.innerHTML =
@@ -688,7 +867,7 @@ function render(){
           '<div class="brand-txt"><b>'+APP.name+'</b><i>'+APP.domain+'</i></div></div>' +
         '<div class="top-right">' +
           '<div class="pill-date">' + frLong(new Date()) + '</div>' +
-          '<div class="avatar" title="'+esc(u.prenom)+'">'+esc(initials || 'E')+'</div></div>' +
+          '<div class="avatar" title="Mon compte" data-act="auth:open" style="cursor:pointer">'+esc(initials || 'E')+'</div></div>' +
       '</div>' +
       '<div class="tabs">' + NAV.map(n =>
         '<button class="tab'+(state.view===n.id?' on':'')+'" data-act="view" data-id="'+n.id+'">'+icon(n.ico,15)+n.label+'</button>').join('') + '</div>' +
@@ -696,6 +875,7 @@ function render(){
       '<div class="footer-note"><b>'+APP.name+'</b> · '+APP.domain+' · prototype — un produit <b>'+APP.brand+'</b></div>' +
     '</div>';
 
+  if(state.view === 'today') initRingDrag();
   if(state.view === 'today' && !state.intro){
     const wrap = document.querySelector('.circle-wrap');
     if(wrap){ wrap.classList.add('ring-intro'); state.intro = true; }
@@ -729,25 +909,29 @@ function sector(cx,cy,r1,r2,a0,a1){
 function daySpan(){ const c = state.config || {}; const n = nightNormalize((c.sleep||{}).wake, (c.sleep||{}).sleep);
   return { t0:n.wake, t1:n.sleep }; }
 function circleHTML(){
-  const cx = 190, cy = 190, R = 140, rIn = R - 15, rOut = R + 15;
+  const cx = 210, cy = 210, R = 150, rIn = R - 15, rOut = R + 15;
+  const R_REEL = 201, W_REEL = 11;   /* anneau extérieur : ce qui est réellement vécu */
   const { t0, t1 } = daySpan();
   const span = Math.max(30, t1 - t0);
   const ang = m => clamp(((num(m) - t0) / span) * 360, -0.5, 360.5);
   const mNow = nowMins();
   const cur = currentBlock();
-  let s = '<svg class="dayring'+(state.bub?' has-sel':'')+'" viewBox="0 0 380 380" role="img" aria-label="Cercle de la journée">' +
+  let s = '<svg class="dayring'+(state.bub?' has-sel':'')+'" viewBox="0 0 420 420" role="img" aria-label="Cercle de la journée">' +
     '<defs><pattern id="hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
-    '<line x1="0" y1="0" x2="0" y2="9" stroke="#fff" stroke-width="2.4" opacity=".5"/></pattern></defs>';
+    '<line x1="0" y1="0" x2="0" y2="9" stroke="#fff" stroke-width="2.4" opacity=".5"/></pattern>' +
+    '<linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="#FF9A2E"/><stop offset="52%" stop-color="#FF4D6A"/><stop offset="100%" stop-color="#7B4DFF"/>' +
+    '</linearGradient></defs>';
 
   /* graduations + libellés (toutes les 2 h) */
   for(let m = Math.ceil(t0/60)*60; m <= t1; m += 60){
     const a = ang(m);
     const big = m % 120 === 0;
-    const [xa,ya] = polar(cx,cy,R+(big?23:24),a), [xb,yb] = polar(cx,cy,R+(big?29:27),a);
-    s += '<line x1="'+xa.toFixed(1)+'" y1="'+ya.toFixed(1)+'" x2="'+xb.toFixed(1)+'" y2="'+yb.toFixed(1)+'" stroke="'+(big?'#CFC5B4':'#DED5C6')+'" stroke-width="'+(big?1.6:1.2)+'" stroke-linecap="round"/>';
+    const [xa,ya] = polar(cx,cy,R+(big?20:21),a), [xb,yb] = polar(cx,cy,R+(big?26:24),a);
+    s += '<line class="hr-tick" x1="'+xa.toFixed(1)+'" y1="'+ya.toFixed(1)+'" x2="'+xb.toFixed(1)+'" y2="'+yb.toFixed(1)+'" stroke="'+(big?'#CFC5B4':'#DED5C6')+'" stroke-width="'+(big?1.6:1.2)+'" stroke-linecap="round"/>';
     if(big){
-      const [lx,ly] = polar(cx,cy,R+41,a);
-      s += '<text x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" font-size="9.5" fill="#B9B0A0" letter-spacing=".03em" font-family="ui-sans-serif,system-ui">'+((m/60)%24)+'h</text>';
+      const [lx,ly] = polar(cx,cy,R+37,a);
+      s += '<text class="hr-lbl" x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" font-size="9.5" fill="#A79D8C" letter-spacing=".02em" font-family="ui-sans-serif,system-ui">'+((m/60)%24)+'h</text>';
     }
   }
   /* piste + temps libres */
@@ -758,8 +942,12 @@ function circleHTML(){
     const a0 = ang(g[0]) + 2.6, a1 = ang(g[1]) - 2.6;
     if(a1 - a0 < 2) return;
     const isPast = g[1] <= mNow;
-    s += '<path d="'+arcPath(cx,cy,R,a0,a1)+'" fill="none" stroke="'+(isPast?'#E7DFD0':'#ECE5D7')+'" stroke-width="30"/>';
-    s += '<path d="'+arcPath(cx,cy,R,a0,a1)+'" fill="none" stroke="#DED4C2" stroke-width="1.2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".8"/>';
+    /* creneau libre : cliquable pour y poser une tache */
+    s += '<g class="gap" data-act="gap" data-id="'+Math.round(g[0])+'-'+Math.round(g[1])+'">' +
+           '<title>Libre '+hm(g[0])+'–'+hm(g[1])+' · cliquer pour ajouter une tâche</title>' +
+           '<path d="'+arcPath(cx,cy,R,a0,a1)+'" fill="none" stroke="'+(isPast?'#E7DFD0':'#ECE5D7')+'" stroke-width="30"/>' +
+           '<path d="'+arcPath(cx,cy,R,a0,a1)+'" fill="none" stroke="#DED4C2" stroke-width="1.2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".8"/>' +
+         '</g>';
   });
 
   /* blocs */
@@ -793,8 +981,53 @@ function circleHTML(){
          '</g>';
   });
 
-  /* anneau intérieur */
-  s += '<circle cx="'+cx+'" cy="'+cy+'" r="104" fill="none" stroke="#EFE8DB" stroke-width="4"/>';
+  /* ---------- anneau extérieur : ce qui est RÉELLEMENT vécu ----------
+     Il ne couvre que le temps déjà écoulé (de l'heure de réveil à maintenant).
+     Le reste de la journée n'est pas encore dessiné : il n'a pas eu lieu. */
+  if(state.showReal !== false){
+    const limite = Math.min(mNow, t1);
+    /* la piste ne couvre QUE le temps écoulé : l'anneau s'arrête à l'heure actuelle */
+    const aDeb = ang(t0) + 0.4, aFin = ang(limite) - 0.4;
+    if(aFin > aDeb) s += '<path d="'+arcPath(cx,cy,R_REEL,aDeb,aFin)+'" fill="none" stroke="#F2ECE0" stroke-width="'+W_REEL+'" stroke-linecap="round"/>';
+    ordered.forEach(function(b){
+      if(b.start >= limite) return;                       /* pas encore vécu */
+      const st = blockStats(b);
+      let a0 = ang(b.start) + 0.8, a1 = ang(Math.min(b.end, limite)) - 0.8;
+      if(a1 - a0 < 0.6) return;
+      const frac = st.n ? (st.d / st.n) : 0;
+      const fini = b.end <= mNow;
+      let c1 = b.color, extra = '';
+      if(frac >= 1) c1 = b.color;
+      else if(fini && frac === 0){ c1 = '#F2603C'; extra = ' stroke-dasharray="3 5"'; }
+      else if(fini){ c1 = b.color; }
+      else { c1 = b.color; }
+      s += '<g class="real"><title>'+esc(b.label)+' · '+st.d+'/'+st.n+' fait'+(st.n>1?'es':'e')+
+           ' · '+hm(b.start)+'–'+hm(Math.min(b.end, limite))+(frac<1 && fini ? ' · incomplet' : '')+'</title>' +
+           '<path d="'+arcPath(cx,cy,R_REEL,a0,a1)+'" fill="none" stroke="'+c1+'" stroke-width="'+W_REEL+'"'+
+             (frac > 0 && frac < 1 ? ' opacity="'+(0.35 + 0.65*frac).toFixed(2)+'"' : '') + extra + ' stroke-linecap="butt"/>';
+      if(frac > 0 && frac < 1){
+        const aD = a0 + (a1 - a0) * frac;
+        s += '<path d="'+arcPath(cx,cy,R_REEL,a0,aD)+'" fill="none" stroke="'+b.color+'" stroke-width="'+W_REEL+'" stroke-linecap="butt"/>';
+      }
+      s += '</g>';
+    });
+    /* repère de l'heure actuelle sur l'anneau extérieur */
+    if(mNow > t0 && mNow < t1){
+      const an = ang(mNow);
+      const [px,py] = polar(cx,cy,R_REEL + W_REEL/2 + 4, an);
+      s += '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3.4" fill="#0F151B" opacity=".8"/>';
+    }
+  }
+  /* ---------- hub : cadran du score ---------- */
+  const tot = todayTotals();
+  const rHub = 106, wHub = 8;
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+rHub+'" fill="none" stroke="#F1EADD" stroke-width="'+wHub+'"/>';
+  const aScore = Math.max(1.5, 360 * tot.score / 100);
+  if(tot.total){
+    s += '<path d="'+arcPath(cx,cy,rHub,0.6,aScore-0.6)+'" fill="none" stroke="url(#hubGrad)" stroke-width="'+wHub+
+         '" stroke-linecap="round"><title>'+tot.score+' % de la journée</title></path>';
+  }
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="98" fill="none" stroke="#EFE8DB" stroke-width="1.2" opacity=".8"/>';
 
   /* séparateur « maintenant » : la main + le point pulsant */
   const aNow = ang(mNow);
@@ -816,11 +1049,98 @@ function hubHTML(){
   const line = cur ? ('En cours · ' + esc(cur.label.split('—')[0].trim()) + ' jusqu’à ' + hm(cur.end))
     : (nb ? ('Suivant · ' + esc(nb.label.split('—')[0].trim()) + ' ' + hm(nb.start)) : 'Journée terminée');
   return '<div class="hub">' +
-    '<div class="hub-k">Score du jour</div>' +
-    '<div class="hub-score">'+t.score+'<i>%</i></div>' +
+    '<div class="hub-k">Il est</div>' +
+    '<div class="hub-time" id="hubTime">'+hm(nowMins())+'</div>' +
+    '<div class="hub-score">'+t.score+'<i> %</i><em> du jour</em></div>' +
     '<div class="hub-s">'+t.done+' / '+t.total+' tâches</div>' +
-    '<div class="hub-next" id="nowlabel">'+hm(nowMins())+' · '+line+'</div>' +
+    '<div class="hub-next" id="nowlabel">'+line+'</div>' +
   '</div>';
+}
+/* ---------- 11 quater. Glisser un segment du cercle pour le déplacer ---------- */
+function initRingDrag(){
+  const svg = document.querySelector('.dayring');
+  if(!svg || svg.dataset.dragReady) return;
+  svg.dataset.dragReady = '1';
+  const VB = 420, C = 210, SNAP = 5;
+  let drag = null;
+  const toPt = function(ev){
+    const r = svg.getBoundingClientRect();
+    return { x:(ev.clientX - r.left) / r.width * VB, y:(ev.clientY - r.top) / r.height * VB };
+  };
+  const angleOf = function(p){
+    const a = Math.atan2(p.y - C, p.x - C) * 180 / Math.PI + 90;
+    return (a + 360) % 360;
+  };
+  /* trouver le segment sous le doigt, même si le point tombe dans un interstice */
+  const segAt = function(ev){
+    const g = ev.target.closest ? ev.target.closest('.seg') : null;
+    if(g) return g;
+    const p = toPt(ev);
+    const rad = Math.hypot(p.x - C, p.y - C);
+    if(rad < 112 || rad > 186) return null;
+    const sp = daySpan(), span = Math.max(30, sp.t1 - sp.t0);
+    const m = sp.t0 + (angleOf(p) / 360) * span;
+    const b = state.blocks.find(function(x){ return m >= x.start && m < x.end; });
+    return b ? svg.querySelector('.seg[data-id="' + b.id + '"]') : null;
+  };
+  svg.addEventListener('pointerdown', function(ev){
+    const g = segAt(ev);
+    if(!g) return;
+    const b = state.blocks.find(function(x){ return x.id === g.dataset.id; });
+    if(!b) return;
+    drag = { g:g, b:b, src:blocDeConfig(b.id), a0:angleOf(toPt(ev)),
+             x:ev.clientX, y:ev.clientY, moved:false, newStart:b.start };
+    try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  svg.addEventListener('pointermove', function(ev){
+    if(!drag) return;
+    const d = Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y);
+    if(!drag.moved && d < 8) return;
+    if(!drag.src) return;
+    drag.moved = true;
+    svg.classList.add('dragging');
+    const a1 = angleOf(toPt(ev));
+    let delta = a1 - drag.a0;
+    if(delta > 180) delta -= 360;
+    if(delta < -180) delta += 360;
+    const sp = daySpan(), span = Math.max(30, sp.t1 - sp.t0);
+    const dur = drag.b.end - drag.b.start;
+    let ns = drag.b.start + Math.round((delta / 360 * span) / SNAP) * SNAP;
+    ns = clamp(ns, sp.t0, Math.max(sp.t0, 1440 - dur));
+    drag.newStart = ns;
+    drag.g.style.transition = 'none';
+    drag.g.style.transform = 'rotate(' + ((ns - drag.b.start) / span * 360) + 'deg) scale(1.03)';
+    drag.g.style.filter = 'drop-shadow(0 12px 18px rgba(12,18,28,.35))';
+    let tip = document.getElementById('dragTip');
+    if(!tip){ tip = document.createElement('div'); tip.id = 'dragTip'; tip.className = 'drag-tip'; document.body.appendChild(tip); }
+    tip.style.display = 'block';
+    tip.style.left = ev.clientX + 'px';
+    tip.style.top = (ev.clientY - 42) + 'px';
+    tip.innerHTML = hm(ns) + ' <i>→</i> ' + hm(ns + dur);
+  });
+  const fin = function(){
+    if(!drag) return;
+    const dd = drag; drag = null;
+    svg.classList.remove('dragging');
+    const tip = document.getElementById('dragTip'); if(tip) tip.style.display = 'none';
+    dd.g.style.transition = ''; dd.g.style.transform = ''; dd.g.style.filter = '';
+    if(state.dragHint !== false){ state.dragHint = false; save(); }
+    if(!dd.moved){ return; }                        /* simple tap : le clic gère la bulle */
+    state._noClick = true;
+    if(!dd.src){ toast('Ce bloc suit tes préférences — change-le dans Config', 3000); return; }
+    if(dd.newStart === dd.b.start) return;
+    dd.src.t(dd.newStart);
+    const oCfg = configItem(dd.b.id);
+    if(oCfg) oCfg.anchor = dd.newStart;
+    rebuild();
+    const nb2 = state.blocks.find(function(x){ return x.id === dd.b.id; });
+    save(); render();
+    const nom = esc(dd.b.label.split('—')[0].trim());
+    if(nb2 && nb2.start !== dd.newStart) toast(nom + ' placé à ' + hm(nb2.start) + ' — le créneau ' + hm(dd.newStart) + ' était pris');
+    else toast(nom + ' déplacé à ' + hm(nb2 ? nb2.start : dd.newStart));
+  };
+  svg.addEventListener('pointerup', fin);
+  svg.addEventListener('pointercancel', fin);
 }
 function tickNow(){
   const hand = document.getElementById('nowhand');
@@ -829,12 +1149,14 @@ function tickNow(){
     const a = ((nowMins() - t0) / (t1 - t0)) * 360;
     hand.style.transform = 'rotate(' + a.toFixed(2) + 'deg)';
   }
+  const ht = document.getElementById('hubTime');
+  if(ht) ht.textContent = hm(nowMins());
   const lbl = document.getElementById('nowlabel');
   if(lbl){
     const cur = currentBlock(), nb = nextBlock();
     const line = cur ? ('En cours · ' + cur.label.split('—')[0].trim() + ' jusqu’à ' + hm(cur.end))
       : (nb ? ('Suivant · ' + nb.label.split('—')[0].trim() + ' ' + hm(nb.start)) : 'Journée terminée');
-    lbl.innerHTML = esc(hm(nowMins())) + ' · ' + esc(line);
+    lbl.innerHTML = esc(line);
   }
 }
 setInterval(tickNow, 30000);
@@ -883,6 +1205,7 @@ function bandHTML(){
       '<div class="spark">' + rows.map(function(r){
         const on = r.today;
         const g1 = r.score>=75 ? 'linear-gradient(180deg,#A9D65C,#7CB518)' : r.score>=40 ? 'linear-gradient(180deg,#FFC86F,#F5A623)' : 'linear-gradient(180deg,#FFA88F,#F2603C)';
+        if(r.vide) return '<span class="sp-bar vide" title="'+esc(r.label)+' · pas de donnée"></span>';
         return '<span class="sp-bar'+(on?' now':'')+'" style="height:'+clamp(r.score,6,100)+'%;background:'+g1+'" title="'+esc(r.label)+' · '+r.score+'%"></span>';
       }).join('') + '</div>' +
       '<div class="sp-days">' + rows.map(function(r){
@@ -934,9 +1257,17 @@ function catchupHTML(){
   if(!list.length){
     return '<div class="catchup empty"><span class="cu-ok">'+icon('check',14)+'</span><span>Aucune tâche en retard</span></div>';
   }
+  const ouvert = state.catchupOpen === true;
+  if(!ouvert){
+    return '<button class="cu-bar" data-act="catchup:toggle">' +
+      '<span class="cu-bar-ico">'+icon('clock',14)+'</span>' +
+      '<span class="cu-bar-txt"><b>'+list.length+'</b> tâche'+(list.length>1?'s':'')+' en retard</span>' +
+      '<span class="cu-bar-go">Rattraper '+icon('arrow',12)+'</span></button>';
+  }
   const items = list.slice(0,2);
   return '<div class="catchup">' +
-    '<div class="cu-head"><span class="kicker">Tâches dépassées</span><span class="badge">'+list.length+'</span></div>' +
+    '<div class="cu-head"><span class="kicker">Tâches dépassées</span><span class="badge">'+list.length+'</span>' +
+      '<button class="cu-fold" data-act="catchup:toggle" title="Replier">'+icon('x',11)+'</button></div>' +
     '<div class="cu-list">' + items.map(function(it){
       return '<div class="cu-card" style="--c:'+it.b.color+'">' +
         '<div class="cu-meta"><span class="cu-time">'+hm(it.b.start)+'</span><span class="cu-blk">'+esc(it.b.label.split('—')[0].trim())+'</span></div>' +
@@ -969,6 +1300,94 @@ function legendHTML(){
   }).join('') + '</div>';
 }
 
+/* ---------- 11 ter. Ajouter et gérer des tâches dans la journée ---------- */
+let TACHE_ATTENTE = null;
+
+function configItem(id){
+  const c = state.config;
+  if(id.indexOf('pray_') === 0) return c.prayers && c.prayers.items ? c.prayers.items[id.slice(5)] : null;
+  if(id.indexOf('meal_') === 0) return c.meals ? c.meals[id.slice(5)] : null;
+  if(id === 'gym') return c.gym || null;
+  if(id.indexOf('work') === 0) return c.work || null;
+  return (c.custom || []).find(function(x){ return x.id === id; }) || null;
+}
+function clearAnchors(){
+  const c = state.config;
+  const list = [];
+  if(c.gym) list.push(c.gym);
+  if(c.work) list.push(c.work);
+  Object.keys(c.prayers && c.prayers.items || {}).forEach(function(k){ list.push(c.prayers.items[k]); });
+  Object.keys(c.meals || {}).forEach(function(k){ list.push(c.meals[k]); });
+  (c.custom || []).forEach(function(x){ list.push(x); });
+  list.forEach(function(o){ if(o) delete o.anchor; });
+}
+function blocDeConfig(id){
+  const o = configItem(id);
+  if(!o) return null;
+  const poser = function(v){ o.t = v; delete o.anchor; };
+  if(id.indexOf('work') === 0) return { t:function(v){ const d = state.config.work.end - state.config.work.start; state.config.work.start = v; state.config.work.end = v + d; } };
+  return { t:poser };
+}
+function conflitsAvec(t, dur, ignorerId){
+  return state.blocks.filter(function(b){
+    if(b.id === ignorerId) return false;
+    return t < b.end && (t + dur) > b.start;
+  }).map(function(b){ return { id:b.id, label:b.label, start:b.start, end:b.end, color:b.color }; });
+}
+function decalerConflits(t, dur, liste){
+  const apres = Math.min(1439, t + dur + 5);
+  liste.forEach(function(x){
+    const src = blocDeConfig(x.id);
+    if(src) src.t(apres);
+  });
+  rebuild();
+}
+function modalAjoutTache(start, end){
+  const dispo = Math.max(10, (end || start + 30) - start);
+  const dur = Math.min(60, dispo);
+  openModal(
+    '<div style="padding:20px 18px">' +
+      '<p class="kicker">Nouvelle tâche</p>' +
+      '<h3 class="serif" style="font-size:20px;margin:4px 0 14px">Créneau libre ' + hm(start) + ' → ' + hm(end || start + dur) + '</h3>' +
+      '<label class="f" style="margin-bottom:10px"><span>Intitulé</span><input class="f" id="ntLabel" placeholder="Appeler le client, réviser…" autofocus/></label>' +
+      '<div class="pick-grid" style="margin-bottom:12px">' +
+        '<label class="f" style="margin:0"><span>Heure de début</span><input class="f" type="time" id="ntStart" step="300" value="' + hm(start) + '"/></label>' +
+        '<label class="f" style="margin:0"><span>Durée (min)</span><input class="f" type="number" id="ntDur" min="5" max="240" step="5" value="' + dur + '"/></label>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn dark" data-act="task:add">' + icon('plus',14) + ' Ajouter au cercle</button>' +
+        '<button class="btn ghost" data-act="modal:close">Annuler</button>' +
+      '</div>' +
+      '<p class="g-sub" style="margin:12px 0 0">La tâche apparaît dans le cercle et dans ta liste. Tu pourras la décaler à tout moment.</p>' +
+    '</div>');
+}
+function modalConflitTache(label, t, dur, liste){
+  TACHE_ATTENTE = { label:label, t:t, dur:dur };
+  openModal(
+    '<div style="padding:20px 18px">' +
+      '<p class="kicker">Créneau déjà réservé</p>' +
+      '<h3 class="serif" style="font-size:19px;margin:4px 0 10px">« ' + esc(label) + ' » à ' + hm(t) + ' (' + dur + ' min)</h3>' +
+      '<p class="muted" style="margin:0 0 8px;font-size:13px">Ce créneau est déjà occupé par :</p>' +
+      '<ul style="margin:0 0 14px 18px;font-size:13px;line-height:1.7">' +
+        liste.map(function(b){ return '<li><b>' + esc(b.label) + '</b> · ' + hm(b.start) + '–' + hm(b.end) + '</li>'; }).join('') +
+      '</ul>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn dark" data-act="task:add-shift">' + icon('refresh',14) + ' Décaler après ma tâche</button>' +
+        '<button class="btn ghost" data-act="modal:close">Annuler l’ajout</button>' +
+      '</div>' +
+      '<p class="g-sub" style="margin:12px 0 0">« Décaler » repousse le bloc existant juste après le tien (' + hm(Math.min(1439, t + dur + 5)) + '), puis recalcule la journée.</p>' +
+    '</div>');
+}
+function creerTache(label, t, dur){
+  state.config.custom = state.config.custom || [];
+  const id = 'c_' + Date.now().toString(36);
+  state.config.custom.push({ id:id, label:label, t:t, dur:dur, icon:'spark', color:'#9AA3AE', skill:'perso' });
+  rebuild();
+  state.sel = id; state.bub = id; state.bubFresh = true;
+  save(); render(); closeModal();
+  toast('« ' + label + ' » ajoutée à ' + hm(t));
+}
+
 /* ---------- 11 bis. Bulle ancrée au cercle ---------- */
 function bubbleHTML(){
   const b = state.blocks.find(x => x.id === state.bub);
@@ -995,6 +1414,11 @@ function bubbleHTML(){
     }).join('') + '</div>' +
     (suggested ? '<button class="bub-res" data-act="res:go" data-id="'+suggested.id+'">' +
       '<span class="dot" style="background:'+suggested.tc+'"></span><span>'+esc(suggested.title)+'</span>'+icon('arrow',12)+'</button>' : '') +
+    '<div class="bub-move">' +
+      '<button class="bub-mv" data-act="block:shift" data-id="'+b.id+'" data-n="-15" title="Avancer de 15 min">−15</button>' +
+      '<span>'+hm(b.start)+' → '+hm(b.end)+'</span>' +
+      '<button class="bub-mv" data-act="block:shift" data-id="'+b.id+'" data-n="15" title="Repousser de 15 min">+15</button>' +
+    '</div>' +
     '<div class="bub-foot"><span><b>'+st.d+'/'+st.n+'</b> tâches faites</span>' +
       '<button class="bub-all" data-act="block:all" data-id="'+b.id+'"'+(st.all?' disabled':'')+'>'+icon('check',11)+'Tout fait</button></div>' +
   '</div>';
@@ -1078,18 +1502,37 @@ function clearBubbleLayout(){
   if(w) w.classList.remove('shrink');
 }
 
+function installCardHTML(){
+  if(state.installSeen) return '';
+  if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return '';
+  if(navigator.standalone) return '';
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if(!deferredInstall && !ios) return '';
+  return '<div class="card pad install-mini" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,255,255,.9)">' +
+    '<span style="width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#FFAE33,#FF4D5A);color:#fff;flex:none">'+icon('download',18)+'</span>' +
+    '<div style="flex:1;min-width:180px"><div style="font-weight:700;font-size:13.5px">Installe Pulse sur ton téléphone</div>' +
+    '<div class="g-sub">'+(ios ? 'Safari → Partager → « Sur l’écran d’accueil »' : 'Icône sur l’écran d’accueil, plein écran, accessible hors réseau')+'</div></div>' +
+    '<button class="btn dark" data-act="app:install">'+icon('download',14)+' Installer</button>' +
+    '<button class="btn ghost" data-act="app:later">Plus tard</button>' +
+  '</div>';
+}
 function todayHTML(){
   const t = todayTotals();
-  return bandHTML() +
+  return '<div class="today-flow">' + installCardHTML() + bandHTML() +
     '<div class="grid-today">' +
       '<div class="card circle-card">' +
         '<div class="circle-head">' +
           '<div class="ch-left"><p class="kicker">Ton cercle du jour</p><h2 class="serif">'+frLong(new Date())+'</h2>' +
-            '<span class="badge">'+t.done+' / '+t.total+' tâches</span></div>' +
+            '<span class="badge">'+t.done+' / '+t.total+' tâches</span>' +
+            '<button class="chip" style="margin-left:8px" data-act="gap-now">'+icon('plus',13)+' Ajouter une tâche</button>' +
+            '<button class="chip '+(state.showReal !== false ? 'on' : '')+'" style="margin-left:6px" data-act="real:toggle" ' +
+              'title="Cercle extérieur : ce qui est réellement vécu">' +
+              icon('target',13) + ' Réel ' + (state.showReal !== false ? 'affiché' : 'masqué') + '</button></div>' +
           catchupHTML() +
         '</div>' +
         '<div class="circle-wrap">'+circleHTML()+hubHTML()+'</div>' +
         bubbleHTML() +
+        (state.dragHint === false ? '' : '<p class="ring-hint" id="ringHint">'+icon('drag',12)+' Glisse un segment pour le déplacer · touche-le pour ouvrir le détail</p>') +
         '<div class="statline">'+planStats()+'</div>' +
         '<div class="legend">'+legendHTML()+'</div>' +
       '</div>' +
@@ -1100,7 +1543,7 @@ function todayHTML(){
           '<button class="btn" data-act="view" data-id="cfg" style="width:100%;justify-content:center">'+icon('settings',15)+' Configurer ma journée</button>' +
         '</div>' +
       '</div>' +
-    '</div>';
+    '</div></div>';
 }
 
 /* ---------- 12. Objectifs ---------- */
@@ -1168,7 +1611,8 @@ function resHTML(){
 /* ---------- 14. Suivi ---------- */
 function trackHTML(){
   const rows = historyRows(), t = todayTotals();
-  const avg = Math.round(rows.reduce((a,r) => a + r.score, 0) / rows.length);
+  const avg = moyenneJours(7);
+  const act = tempsParActivite(7);
   const blocksOk = state.blocks.filter(b => blockStats(b).all).length;
   return '<div class="stat-grid">' +
       '<div class="card stat" style="--tint:rgba(255,174,51,.16)"><div class="k">Score du jour</div><div class="v">'+t.score+'<i>%</i></div><div class="d">'+t.done+' / '+t.total+' tâches</div></div>' +
@@ -1180,15 +1624,30 @@ function trackHTML(){
       '<div class="chart-plot">' +
         '<div class="chart-line" style="bottom:'+avg+'%"><b>moyenne</b></div>' +
         rows.map(function(r){
+          if(r.vide) return '<div class="bar-w"><div class="bar vide" title="'+esc(r.label)+' · pas de donnée"></div></div>';
           const gr = r.score>=75 ? 'linear-gradient(180deg,#A9D65C,#6FA915)' : r.score>=40 ? 'linear-gradient(180deg,#FFC86F,#F09A0C)' : 'linear-gradient(180deg,#FFA88F,#EC5330)';
           return '<div class="bar-w"><div class="bar'+(r.today?' today':'')+'" style="height:'+clamp(r.score,4,100)+'%;background:'+(r.today?'':gr)+'" title="'+esc(r.label)+' · '+r.score+' %"></div></div>';
         }).join('') +
       '</div>' +
       '<div class="chart-lbls">' + rows.map(r => '<span>'+esc(r.label.split(' ')[0])+'</span>').join('') + '</div>' +
     '</div>' +
+    '<div class="card pad" style="margin-bottom:20px"><p class="kicker">5 dernières semaines</p>' +
+      heatmapHTML() +
+      '<p class="muted" style="margin:12px 0 0;font-size:12px">Chaque case est une journée : plus la couleur est dense, plus la journée a été tenue. Les cases pâles sont des jours sans donnée.</p>' +
+    '</div>' +
+    '<div class="card pad" style="margin-bottom:20px"><p class="kicker">Temps réalisé par activité · 7 jours</p>' +
+      (act.length ? '<div class="act-list">' + act.slice(0,6).map(function(a){
+        const p = Math.round(a.min / Math.max(1, act[0].min) * 100);
+        return '<div class="act-row"><span class="act-l">'+esc(SKILL_LABEL[a.skill] || a.skill)+'</span>' +
+          '<span class="act-b"><i style="width:'+Math.max(4,p)+'%"></i></span>' +
+          '<b>'+fmtDur(a.min)+'</b></div>';
+      }).join('') + '</div>'
+        : '<p class="muted" style="margin:0">Rien encore : coche des tâches aujourd’hui et ce tableau se remplit.</p>') +
+    '</div>' +
     '<div class="card pad" style="margin-bottom:20px"><p class="kicker">Historique</p>' +
       '<table><thead><tr><th>Jour</th><th>Tâches</th><th>Score</th><th>Statut</th></tr></thead><tbody>' +
       rows.slice().reverse().map(function(r){
+        if(r.vide) return '<tr><td><b>'+esc(r.label)+'</b></td><td>—</td><td><span class="muted" style="font-size:12px">pas de donnée</span></td><td>—</td></tr>';
         const col = r.score >= 75 ? '#7CB518' : (r.score >= 55 ? '#F5A623' : '#F2603C');
         return '<tr><td><b>'+esc(r.label)+'</b></td><td>'+r.done+' / '+r.total+'</td>' +
           '<td><span class="mini-bar"><i style="width:'+r.score+'%;background:'+col+'"></i></span> <span style="margin-left:6px">'+r.score+'%</span></td>' +
@@ -1230,9 +1689,9 @@ function cfgHTML(){
         '<span>'+icon('pin',13)+' '+esc(state.user.ville||'—')+'</span>' +
         '<span>'+icon('clock',13)+' '+hm(c.sleep.wake)+' → '+hm(c.sleep.sleep)+'</span></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<button class="btn" data-act="ob:restart">'+icon('refresh',14)+' Refaire l’onboarding</button>' +
+        '<button class="btn dark" data-act="auth:open">'+icon('user',14)+' Modifier mes informations</button>' +
+        '<button class="btn ghost" data-act="ob:restart">'+icon('refresh',14)+' Refaire l’onboarding</button>' +
         '<button class="btn ghost" data-act="reset">Réinitialiser</button></div>' +
-      '<p class="muted" style="margin-top:14px;font-size:11.5px">Inscription par email (lien magique) + numéro vérifié plus tard. En production : Firebase (Auth + Firestore, règles par membre).</p>' +
     '</div>' +
     /* sommeil */
     '<div class="card pad">' +
@@ -1378,7 +1837,9 @@ function onboardingHTML(){
       '</div>' +
       '<label class="f" style="margin:0"><span>Ville</span><select class="f" data-field="ville">' +
         Object.keys(CITY_PRESETS).map(v => '<option value="'+v+'"'+(ob.ville===v?' selected':'')+'>'+v+'</option>').join('') +
-      '</select></label>';
+      '</select></label>' +
+      (cloudActif() ? '<p class="muted" style="margin-top:16px;font-size:12.5px">Tu as déjà un compte Pulse ? ' +
+        '<button class="chip" data-act="auth:open" style="margin-left:6px">Se connecter</button></p>' : '');
   }
 
   if(ob.step === 2){
@@ -1624,6 +2085,13 @@ function finishOnboarding(){
     });
   }
   state.sel = state.blocks.length ? state.blocks[0].id : null;
+  /* nouveau compte : on propose la creation AVANT d'afficher le cercle */
+  if(cloudActif() && !CLOUD.user){
+    state.view = 'compte';
+    state.firstRun = true;
+    AUTH.email = state.user.email || '';
+    AUTH.msg = ''; AUTH.err = false;
+  }
   save(); render();
   toast('Ta journée est prête, ' + (state.user.prenom||'') + ' !');
 }
@@ -1688,7 +2156,75 @@ document.addEventListener('click', function(e){
     }
     return;
   }
+  if(state._noClick){ state._noClick = false; return; }
   if(act === 'bub:close'){ state.bub = null; state.sel = null; render(); return; }
+  if(act === 'gap-now'){
+    const { t0, t1 } = daySpan();
+    const m = Math.max(t0, nowInDay());
+    let debut = null;
+    for(let x = m; x < t1 - 10; x += 10){
+      if(!state.blocks.some(function(b){ return x < b.end && x + 30 > b.start; })){ debut = x; break; }
+    }
+    modalAjoutTache(debut === null ? m : debut, (debut === null ? m : debut) + 30);
+    return;
+  }
+  if(act === 'gap'){
+    const parts = String(id||'').split('-');
+    const a = parseInt(parts[0],10), b2 = parseInt(parts[1],10);
+    if(isFinite(a) && isFinite(b2) && b2 > a) modalAjoutTache(a, b2);
+    return;
+  }
+  if(act === 'task:add'){
+    const champ = function(k){ const e = document.getElementById(k); return e ? e.value : ''; };
+    const label = (champ('ntLabel')||'').trim();
+    const dur = clamp(parseInt(champ('ntDur'),10) || 30, 5, 240);
+    const t = parseTime(champ('ntStart'));
+    if(!label){ toast('Donne un intitulé à la tâche'); return; }
+    if(t === null){ toast('Heure de début invalide'); return; }
+    if(t + dur > 1440){ toast('La tâche dépasserait minuit'); return; }
+    const doublon = state.blocks.find(function(b){ return b.tasks.some(function(x){ return x.t.trim().toLowerCase() === label.toLowerCase(); }); });
+    if(doublon){
+      openModal('<div style="padding:20px 18px"><p class="kicker">Tâche déjà présente</p>' +
+        '<h3 class="serif" style="font-size:19px;margin:6px 0 10px">« '+esc(label)+' » existe déjà</h3>' +
+        '<p class="muted" style="margin:0 0 14px;font-size:13px">Elle est prévue dans <b>'+esc(doublon.label)+'</b> ('+hm(doublon.start)+'–'+hm(doublon.end)+'). Inutile de la planifier deux fois dans la journée.</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn dark" data-act="seg" data-id="'+doublon.id+'">Voir ce bloc</button>' +
+        '<button class="btn ghost" data-act="task:add-force">Ajouter quand même</button></div></div>');
+      TACHE_ATTENTE = { label:label, t:t, dur:dur };
+      return;
+    }
+    const conf = conflitsAvec(t, dur);
+    if(conf.length){ modalConflitTache(label, t, dur, conf); return; }
+    creerTache(label, t, dur);
+    return;
+  }
+  if(act === 'task:add-force'){
+    if(!TACHE_ATTENTE) return;
+    const a = TACHE_ATTENTE; TACHE_ATTENTE = null;
+    const conf = conflitsAvec(a.t, a.dur);
+    if(conf.length){ modalConflitTache(a.label, a.t, a.dur, conf); return; }
+    creerTache(a.label, a.t, a.dur);
+    return;
+  }
+  if(act === 'task:add-shift'){
+    if(!TACHE_ATTENTE) return;
+    const a = TACHE_ATTENTE; TACHE_ATTENTE = null;
+    const conf = conflitsAvec(a.t, a.dur);
+    decalerConflits(a.t, a.dur, conf);
+    creerTache(a.label, a.t, a.dur);
+    return;
+  }
+  if(act === 'block:shift'){
+    const n = parseInt(el.dataset.n, 10) || 0;
+    const src = blocDeConfig(id);
+    if(!src){ toast('Ce bloc est placé automatiquement — ajuste tes préférences dans Config', 3200); return; }
+    const b3 = state.blocks.find(function(x){ return x.id === id; });
+    const t0 = b3 ? b3.start : 600;
+    const nt = clamp(t0 + n, 0, 1439);
+    if(nt === t0) return;
+    src.t(nt); rebuild(); save(); render();
+    toast((n > 0 ? '+' : '') + n + ' min · ' + hm(nt));
+    return;
+  }
   if(act === 'task' || act === 'task:done'){
     const b = blockOfTask(id);
     if(!b) return;
@@ -1822,6 +2358,29 @@ document.addEventListener('click', function(e){
   if(act === 'app:install'){
     if(deferredInstall){ deferredInstall.prompt(); deferredInstall = null; }
     else toast('Utilise le menu du navigateur : « Installer » / « Sur l’écran d’accueil »', 3600);
+    return;
+  }
+  if(act === 'auth:open'){ state.view = 'compte'; state.bub = null; render(); return; }
+  if(act === 'firstrun:later'){ state.firstRun = false; state.view = 'today'; save(); render(); return; }
+  if(act === 'catchup:toggle'){
+    state.catchupOpen = (state.catchupOpen !== true);
+    render(); return;
+  }
+  if(act === 'real:toggle'){
+    state.showReal = (state.showReal === false);
+    save(); render();
+    toast(state.showReal ? 'Cercle du réel affiché' : 'Cercle du réel masqué');
+    return;
+  }
+  if(act === 'app:later'){ state.installSeen = true; save(); render(); return; }
+  if(act === 'prof:save'){
+    const val = function(k){ const el = document.querySelector('[data-prof="'+k+'"]'); return el ? el.value.trim() : undefined; };
+    ['prenom','nom','tel','email','ville'].forEach(function(k){
+      const v = val(k === 'tel' ? 'tel' : k);
+      if(v !== undefined){ state.user[k] = v; if(state.ob && k in state.ob) state.ob[k] = v; }
+    });
+    if(state.user.ville) state.config.city = state.user.ville;
+    save(); render(); toast('Informations enregistrées');
     return;
   }
   if(act === 'auth:creer'){ authAction('creer'); return; }

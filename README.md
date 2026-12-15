@@ -28,6 +28,30 @@ open index.html          # ou : npx serve . -l 3000
 Dans l'app : **« Remplir l'exemple »** → **« Générer ma journée »** → cliquer un segment du cercle.
 Tout est en français, tout fonctionne hors ligne (état en `localStorage`).
 
+## Rituel de mise à jour (règle du projet)
+
+**Toute modification majeure se publie avec la même commande** — le dépôt GitHub
+et le site ne doivent jamais diverger :
+
+```powershell
+cd $HOME\Desktop\PULSE\pulse
+.\deploy.ps1 -Message "feat: ce que j'ai changé"
+```
+
+Le script enchaîne : reconstruction de `index.html`, contrôle de syntaxe,
+`git add -A` + commit, `git push`, puis `firebase deploy --only hosting`.
+
+| Option | Effet |
+|---|---|
+| `-Message "..."` | message de commit (défaut : « maj Pulse ») |
+| `-SansDeploy` | commit + push seulement, le site n'est pas publié |
+
+Sous macOS / Linux : `./deploy.sh "feat: ..."` (ou `./deploy.sh "..." --sans-deploy`).
+
+Branche unique `main`, dépôt privé : <https://github.com/Formajob/pulse>.
+Le workflow `.github/workflows/ci.yml` revérifie à chaque push que `index.html`
+est bien à jour par rapport à `src.html` + `app.js`.
+
 ## Structure du dépôt
 
 ```
@@ -44,7 +68,10 @@ pulse/
 ├── .env.example            ← Supabase / Resend / Twilio
 ├── firebase.json           ← Hosting + Firestore (variante Firebase)
 ├── firebase-config.js      ← à remplir avec les clés du projet (étape 2 du guide)
-├── firebase-auth.js        ← lien magique : envoi, finalisation, profil, déconnexion
+├── firebase-auth.js        ← comptes : email+mot de passe, lien magique, profil
+├── firebase-sync.js        ← synchronisation Firestore (users/{uid}/…)
+├── firebase-boot.js        ← pont ESM → app.js (window.PulseCloud)
+├── deploy.ps1 / deploy.sh  ← build + commit + push + deploy en une commande
 ├── db/
 │   ├── 001_init.sql        ← schéma pulse (12 tables)
 │   ├── 002_rls.sql         ← RLS + triggers (provisioning, score) + vues
@@ -87,6 +114,68 @@ Le CI échoue si `index.html` committé ne correspond pas au build : lancer `./b
 - Suivi : graphe 7 jours, historique, moyenne, série ; rapport de journée par email (aperçu + envoi simulé).
 - Config : toute la journée type est paramétrable, y compris les horaires de prière par ville.
 - **Mobile d'abord** : barre d'onglets fixe en bas, accueil repensé pour 390 px.
+
+## Refonte mobile — le cercle d'abord
+
+Sur téléphone, l'écran d'accueil **est** le cercle : la carte occupe la première hauteur
+d'écran (`min-height:100dvh - en-tête - barre d'onglets`), les graduations horaires et la
+légende sont masquées, et les alertes / le suivi passent sous le pli.
+
+Manipulation directe :
+
+| Geste | Effet |
+|---|---|
+| **toucher** un segment | ouvre sa bulle (tâches, ±15 min, tout fait) |
+| **glisser** un segment | le déplace dans la journée, accroche 5 min, info-bulle du nouvel horaire |
+| toucher un **créneau vide** | formulaire prérempli pour y poser une tâche |
+| bouton **Réel** | affiche/masque l'anneau extérieur |
+
+Un bloc déplacé à la main est **ancré** (`anchor`) : il garde sa place au recalcul suivant,
+au lieu d'être replacé par le moteur. L'ancre tombe dès qu'on change son heure dans Config.
+
+## Lire l'heure, pas seulement le score
+
+Le centre du cercle affiche **l'heure courante** (« IL EST 20:16 »), le score en dessous
+(« 54 % du jour ») et le bloc en cours. Le score est aussi dessiné en **arc dégradé** autour
+du hub : orange → rose → violet, dans le sens des aiguilles.
+
+Les **heures du cadran** (toutes les 2 h) restent visibles sur téléphone, pour situer un bloc
+dans la vraie journée. Les petits traits de graduation, eux, restent masqués sur mobile.
+
+## Un historique qui est vrai
+
+`state.history` enregistre chaque jour un instantané : score, tâches faites, et **minutes
+réalisées par activité**. Il est écrit à chaque `save()`, conservé 60 jours dans le cloud
+(`settings.history`), et réconcilié au chargement (la version la plus récente gagne).
+
+Il alimente :
+
+| Élément | Ce qu'il montre |
+|---|---|
+| Série | jours consécutifs à ≥ 55 % (aujourd'hui inclus s'il est réussi) |
+| Moyenne 7 jours | moyenne réelle, uniquement sur les jours qui ont des données |
+| 7 derniers jours | barres ; **hachures** = journée sans donnée (jamais 0 % inventé) |
+| 5 dernières semaines | calendrier de chaleur, une case par jour |
+| Temps par activité | minutes réellement faites, par domaine, sur 7 jours |
+| Historique | tableau jour par jour |
+
+Les fausses données de démonstration (`SEED_HISTORY`) ont été supprimées.
+
+## Le cercle : planifié et réel
+
+Deux anneaux concentriques :
+
+- **anneau intérieur (épais)** : la journée planifiée — un segment par bloc, cliquable
+  (ouvre la bulle du bloc). Les créneaux libres sont cliquables pour y poser une tâche.
+- **anneau extérieur (fin)** : ce qui a été **réellement vécu**. Il ne couvre que le temps
+  déjà écoulé — de l'heure de réveil à maintenant — et s'arrête sur un point noir à l'heure
+  actuelle. Le reste de la journée n'est pas dessiné : il n'a pas encore eu lieu.
+
+Code couleur du réel : segment plein = bloc entièrement fait · semi-transparent = partiel
+(l'opacité suit la progression) · **rouge pointillé = créneau passé sans rien faire**.
+
+Affichage/masquage : bouton **« Réel affiché / masqué »** dans l'en-tête du cercle
+(réglage conservé dans `state.showReal`).
 
 ## Direction visuelle
 
