@@ -14,5 +14,5 @@ echo "[3/5] commit"
 if [ -n "$(git status --porcelain)" ]; then git add -A; git commit -m "$MSG"; else echo "  (rien à committer)"; fi
 echo "[4/5] push"; git push
 if [ "$2" = "--sans-deploy" ]; then echo "Terminé (déploiement ignoré)."; exit 0; fi
-echo "[5/5] deploy"; firebase deploy --only hosting
+echo "[5/5] deploy"; firebase deploy --only hosting,firestore:rules
 echo "Terminé — https://pulse.acx.ma"

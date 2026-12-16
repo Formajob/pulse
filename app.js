@@ -661,27 +661,62 @@ function profilFormHTML(){
     '</select></label>' +
     '<button class="btn dark" data-act="prof:save">'+icon('check',14)+' Enregistrer mes informations</button>';
 }
+function authSegHTML(){
+  return '<div class="auth-seg">' +
+    '<button class="'+(AUTH.mode !== 'creer' ? 'on' : '')+'" data-act="auth:mode" data-id="connexion">Se connecter</button>' +
+    '<button class="'+(AUTH.mode === 'creer' ? 'on' : '')+'" data-act="auth:mode" data-id="creer">Créer un compte</button>' +
+  '</div>';
+}
+function authPanelHTML(){
+  const creer = AUTH.mode === 'creer';
+  return '<div class="auth-wrap">' +
+    '<div class="auth-brand">'+brandMark() +
+      '<div><div class="auth-t">Ton compte Pulse</div>' +
+        '<div class="auth-s">'+(creer ? 'Quelques secondes, et ta journée est sauvegardée.' : 'Retrouve ta journée sur tous tes appareils.')+'</div>' +
+      '</div></div>' +
+    authSegHTML() +
+    '<form class="auth-form" data-form="auth" novalidate>' +
+      (creer ? '<label class="f"><span>Prénom <i style="font-style:normal;color:var(--ink3)">(facultatif)</i></span>' +
+        '<input class="f" type="text" data-auth="prenom" value="'+esc(AUTH.prenom || state.user.prenom || '')+'" placeholder="Yasmine" autocomplete="given-name"/></label>' : '') +
+      '<label class="f"><span>Email</span>' +
+        '<input class="f" type="email" inputmode="email" data-auth="email" value="'+esc(AUTH.email || '')+'" placeholder="prenom@exemple.com" autocomplete="email" autocapitalize="none" spellcheck="false"/></label>' +
+      '<label class="f"><span>Mot de passe</span>' +
+        '<input class="f" type="password" data-auth="mdp" value="'+esc(AUTH.mdp || '')+'" placeholder="'+(creer ? '6 caractères minimum' : 'ton mot de passe')+'" autocomplete="'+(creer ? 'new-password' : 'current-password')+'"/></label>' +
+      (AUTH.msg ? '<div class="auth-msg '+(AUTH.err ? 'err' : 'ok')+'">'+esc(AUTH.msg)+'</div>' : '') +
+      '<button class="btn dark auth-go" type="button" data-act="'+(creer ? 'auth:creer' : 'auth:connexion')+'">' +
+        (AUTH.busy ? 'Patiente un instant…' : (creer ? 'Créer mon compte' : 'Se connecter')) + '</button>' +
+    '</form>' +
+    (creer ? '' : '<div class="auth-links"><button class="auth-link" data-act="auth:reset">Mot de passe oublié ?</button></div>') +
+    '<div class="auth-or"><span>ou</span></div>' +
+    '<button class="auth-magic" data-act="auth:magic">'+icon('mail',14)+' Recevoir un lien de connexion</button>' +
+    '<p class="auth-legal">Sans compte, Pulse continue de fonctionner : ta journée reste sur cet appareil.</p>' +
+  '</div>';
+}
 function compteViewHTML(){
-  const c = cloud();
-  let s = '<div style="max-width:620px;margin:0 auto">';
-  if(state.firstRun){
-    s += '<div class="card pad" style="margin-bottom:16px;border:1px solid #FFCFA8">' +
-         '<p class="kicker">Dernière étape</p>' +
-         '<h2 class="serif" style="font-size:22px;margin:6px 0 8px">Bienvenue ' + esc(state.user.prenom||'') + ' !</h2>' +
-         '<p class="muted" style="margin:0 0 12px;font-size:13px">Crée ton compte pour <b>sauvegarder ta journée</b> et la retrouver sur ton téléphone. ' +
-         'Sans compte, elle reste sur cet appareil uniquement.</p>' +
-         '<button class="btn ghost" data-act="firstrun:later">Plus tard — voir mon cercle</button></div>';
+  const connecte = !!(CLOUD && CLOUD.user);
+  let s = '<div class="auth-page">';
+  if(!connecte){
+    if(state.firstRun){
+      s += '<p class="auth-welcome">Bienvenue ' + esc(state.user.prenom || '') +
+           ' — il ne reste qu’à créer ton compte pour ne rien perdre.</p>';
+    }
+    s += authPanelHTML();
+  } else {
+    s += '<div class="card pad" style="margin-bottom:16px"><p class="kicker">Mon compte</p>' +
+      '<div class="acc-row"><span class="acc-av">'+esc((CLOUD.user.email || 'P').slice(0,1).toUpperCase())+'</span>' +
+      '<div style="flex:1;min-width:0"><div class="acc-mail">'+esc(CLOUD.user.email || '')+'</div>' +
+      '<div class="g-sub" id="syncLine">'+esc(syncLineHTML())+'</div></div>' +
+      '<span class="acc-ok">'+icon('check',12)+' connecté</span></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+        '<button class="btn dark" data-act="sync:now">'+icon('refresh',14)+' Synchroniser</button>' +
+        '<button class="btn ghost" data-act="auth:out">Se déconnecter</button>' +
+      '</div></div>' +
+      '<div class="card pad">' + profilFormHTML() + '</div>';
   }
-  s += '<div class="card pad" style="margin-bottom:16px"><p class="kicker">Mon compte</p>' +
-       (c && c.estConfigure
-         ? compteHTML().replace('<p class="kicker">Compte & sauvegarde</p>','')
-         : compteHTML().replace('<p class="kicker">Compte & sauvegarde</p>','')) +
-       '</div>';
-  s += '<div class="card pad">' + profilFormHTML() + '</div>';
   s += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
+       (!connecte && state.firstRun ? '<button class="btn ghost" data-act="firstrun:later">Plus tard — voir mon cercle</button>' : '') +
        (state.onboarded
-         ? '<button class="btn ghost" data-act="view" data-id="today">← Retour à aujourd’hui</button>' +
-           '<button class="btn ghost" data-act="view" data-id="cfg">Réglages</button>'
+         ? '<button class="btn ghost" data-act="view" data-id="today">← Retour à aujourd’hui</button>'
          : '<button class="btn ghost" data-act="view" data-id="ob">← Retour à l’inscription</button>') + '</div>';
   s += '</div>';
   return s;
@@ -689,7 +724,7 @@ function compteViewHTML(){
 
 /* ---------- 7 ter. Compte & synchronisation ---------- */
 const CLOUD = { pret:false, user:null, statut:null, chargement:false };
-const AUTH  = { email:'', mdp:'', msg:'', err:false, busy:false };
+const AUTH  = { email:'', mdp:'', prenom:'', mode:'connexion', msg:'', err:false, busy:false };
 
 function cloud(){ return (typeof window !== 'undefined' && window.PulseCloud && window.PulseCloud.pret) ? window.PulseCloud : null; }
 function cloudActif(){ const c = cloud(); return !!(c && c.estConfigure); }
@@ -765,28 +800,50 @@ function compteHTML(){
   return s;
 }
 async function authAction(kind){
-  const c = cloud(); if(!c) return;
-  if(!String(AUTH.email||'').trim()){ AUTH.err = true; AUTH.msg = 'Entre ton adresse email.'; render(); return; }
-  if(kind !== 'reset' && String(AUTH.mdp||'').length < 6){ AUTH.err = true; AUTH.msg = 'Mot de passe : 6 caractères minimum.'; render(); return; }
+  const c = cloud();
+  if(!c){ AUTH.err = true; AUTH.msg = 'Firebase n’est pas configuré sur cette version.'; render(); return; }
+  const mail = String(AUTH.email || '').trim();
+  if(!mail || mail.indexOf('@') === -1){ AUTH.err = true; AUTH.msg = 'Entre une adresse email valide.'; render(); focusAuth('email'); return; }
+  if(kind !== 'reset' && String(AUTH.mdp || '').length < 6){
+    AUTH.err = true; AUTH.msg = 'Le mot de passe doit faire au moins 6 caractères.'; render(); focusAuth('mdp'); return;
+  }
   AUTH.busy = true; AUTH.err = false; AUTH.msg = ''; render();
   try{
-    if(kind === 'creer') await c.creerCompte(AUTH.email, AUTH.mdp, state.user.prenom);
-    else if(kind === 'connexion') await c.connexion(AUTH.email, AUTH.mdp);
-    else await c.motDePasseOublié(AUTH.email);
-    AUTH.busy = false; AUTH.err = false;
-    AUTH.msg = (kind === 'reset') ? 'Email envoyé — vérifie ta boîte (et les indésirables).' : '';
-    AUTH.mdp = '';
+    if(kind === 'creer') await c.creerCompte(mail, AUTH.mdp, AUTH.prenom || state.user.prenom || '');
+    else if(kind === 'connexion') await c.connexion(mail, AUTH.mdp);
+    else await c.motDePasseOublie(mail);
+    AUTH.busy = false; AUTH.err = false; AUTH.mdp = '';
+    if(kind === 'reset') AUTH.msg = 'Email envoyé — vérifie ta boîte (et les indésirables).';
+    else { AUTH.msg = ''; state.firstRun = false; if(state.onboarded) state.view = 'today'; }
   } catch(e){
     AUTH.busy = false; AUTH.err = true;
-    AUTH.msg = c.messageErreur ? c.messageErreur(e) : String(e.message||e);
+    AUTH.msg = c.messageErreur ? c.messageErreur(e) : String(e.message || e);
   }
   render();
 }
-async function chargerCloud(uid){
+function focusAuth(champ){
+  const sel = '[data-auth="' + (champ || 'email') + '"]';
+  setTimeout(function(){ const el = document.querySelector(sel); if(el) el.focus(); }, 60);
+}
+async function chargerCloud(uid, essai){
   const c = cloud(); if(!c) return;
+  essai = essai || 1;
   CLOUD.chargement = true; render();
-  const d = await c.charger(uid);
+  /* le jeton Firestore peut arriver juste apres la connexion : on retente une fois */
+  let d = await c.charger(uid);
+  if(d === null && essai < 3){
+    await new Promise(function(r){ setTimeout(r, 1200); });
+    CLOUD.chargement = false;
+    return chargerCloud(uid, essai + 1);
+  }
   CLOUD.chargement = false;
+  if(d === null){
+    /* lecture impossible : on ne perd rien, on pousse ce qu'il y a sur l'appareil */
+    c.oublierEmpreintes();
+    c.synchroniserMaintenant(uid, paquetEtat()).catch(function(){});
+    render();
+    return;
+  }
   if(d && d.vide === false){
     if(d.config)   state.config = Object.assign({}, state.config, d.config);
     if(d.settings){
@@ -2360,7 +2417,24 @@ document.addEventListener('click', function(e){
     else toast('Utilise le menu du navigateur : « Installer » / « Sur l’écran d’accueil »', 3600);
     return;
   }
-  if(act === 'auth:open'){ state.view = 'compte'; state.bub = null; render(); return; }
+  if(act === 'auth:open'){ state.view = 'compte'; state.bub = null; AUTH.msg = ''; AUTH.err = false; render(); return; }
+  if(act === 'auth:mode'){ AUTH.mode = (id === 'creer' ? 'creer' : 'connexion'); AUTH.msg = ''; AUTH.err = false; render(); focusAuth(); return; }
+  if(act === 'auth:magic'){
+    const c0 = cloud(); if(!c0){ toast('Firebase n’est pas configuré'); return; }
+    const mail = String(AUTH.email || '').trim();
+    if(!mail || mail.indexOf('@') === -1){ AUTH.err = true; AUTH.msg = 'Entre ton adresse email d’abord.'; render(); return; }
+    AUTH.busy = true; render();
+    c0.envoyerLien(mail, state.user.prenom).then(function(){
+      AUTH.busy = false; AUTH.err = false;
+      AUTH.msg = 'Lien envoyé à ' + mail + ' — ouvre-le sur cet appareil (vérifie les indésirables).';
+      render();
+    }).catch(function(e){
+      AUTH.busy = false; AUTH.err = true;
+      AUTH.msg = c0.messageErreur ? c0.messageErreur(e) : String(e.message || e);
+      render();
+    });
+    return;
+  }
   if(act === 'firstrun:later'){ state.firstRun = false; state.view = 'today'; save(); render(); return; }
   if(act === 'catchup:toggle'){
     state.catchupOpen = (state.catchupOpen !== true);
@@ -2479,6 +2553,13 @@ function getPath(obj, path){
   return o;
 }
 
+document.addEventListener('submit', function(e){
+  const f = e.target.closest ? e.target.closest('[data-form="auth"]') : null;
+  if(!f) return;
+  e.preventDefault();
+  const btn = f.querySelector('.auth-go');
+  if(btn) btn.click();
+});
 document.addEventListener('input', function(e){
   const a = e.target.closest('[data-auth]');
   if(a){ AUTH[a.dataset.auth] = a.value; return; }

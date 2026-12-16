@@ -61,7 +61,7 @@ Ok "dépôt à jour : https://github.com/Formajob/pulse"
 if ($SansDeploy) { Write-Host "`nTermine (deploiement ignore)." -ForegroundColor Green; exit 0 }
 
 Etape 5 "Deploiement Firebase Hosting"
-firebase deploy --only hosting
+firebase deploy --only hosting,firestore:rules
 if ($LASTEXITCODE -ne 0) { Stop2 "deploy echoue (firebase login ?)" }
 
 Write-Host "`n== Termine ==" -ForegroundColor Green

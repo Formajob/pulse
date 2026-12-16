@@ -655,6 +655,54 @@ body{
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .card{animation:rise .5s cubic-bezier(.2,.8,.3,1) both}
 @media (prefers-reduced-motion:reduce){ .card{animation:none} .dayring{animation:none} }
+
+/* ===================================================================
+   Écran de connexion (vue Compte)
+   =================================================================== */
+.auth-page{max-width:440px;margin:0 auto}
+.auth-welcome{margin:0 0 14px;font-size:13px;color:#7A4A22;background:#FFF3E6;border:1px solid #FFDCC4;
+  border-radius:14px;padding:11px 14px;line-height:1.45}
+.auth-wrap{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.95);border-radius:26px;
+  padding:22px 20px 18px;box-shadow:0 30px 60px -34px rgba(30,18,54,.5)}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+.auth-brand .mark{width:40px;height:40px;border-radius:13px;flex:none}
+.auth-t{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.auth-s{font-size:12px;color:var(--ink3);margin-top:2px;line-height:1.35}
+
+.auth-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;
+  background:#F4EEE3;margin-bottom:16px}
+.auth-seg button{border:none;background:transparent;font:inherit;font-size:12.5px;font-weight:700;
+  color:var(--ink3);padding:9px 8px;border-radius:11px;cursor:pointer;transition:all .2s ease}
+.auth-seg button.on{background:#fff;color:var(--ink);box-shadow:0 4px 12px -6px rgba(20,14,40,.45)}
+
+.auth-form{display:grid;gap:11px}
+.auth-form .f span{font-size:11.5px;font-weight:700;color:var(--ink2)}
+.auth-form input.f{font-size:15px;padding:12px 13px}
+.auth-go{width:100%;justify-content:center;padding:13px 16px;font-size:14px;margin-top:3px}
+.auth-msg{font-size:12px;line-height:1.4;border-radius:11px;padding:9px 11px}
+.auth-msg.ok{background:#E9F7F1;color:#0B6E5F;border:1px solid #C7EBDD}
+.auth-msg.err{background:#FDECEA;color:#A62D1B;border:1px solid #F7CDC6}
+
+.auth-links{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:14px}
+.auth-link{background:none;border:none;font:inherit;font-size:12.5px;font-weight:700;color:#B5482A;
+  cursor:pointer;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+.auth-link:hover{color:#8E3319}
+.auth-dot{color:var(--line)}
+
+.auth-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--ink3);font-size:11px}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-magic{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;
+  border-radius:13px;border:1px dashed #D9CFBE;background:#FBF7F0;font:inherit;font-size:12.5px;
+  font-weight:700;color:var(--ink2);cursor:pointer}
+.auth-magic:hover{background:#F6EFE2;border-color:#C9BCA6}
+.auth-legal{margin:14px 0 0;font-size:11px;color:var(--ink3);text-align:center;line-height:1.45}
+
+.acc-row{display:flex;align-items:center;gap:11px;margin-top:4px}
+.acc-av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;
+  color:#fff;background:linear-gradient(135deg,#FFAE33,#FF4D5A);flex:none}
+.acc-mail{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-ok{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#0B6E5F;
+  background:#E9F7F1;border:1px solid #C7EBDD;border-radius:20px;padding:4px 9px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1326,27 +1374,62 @@ function profilFormHTML(){
     '</select></label>' +
     '<button class="btn dark" data-act="prof:save">'+icon('check',14)+' Enregistrer mes informations</button>';
 }
+function authSegHTML(){
+  return '<div class="auth-seg">' +
+    '<button class="'+(AUTH.mode !== 'creer' ? 'on' : '')+'" data-act="auth:mode" data-id="connexion">Se connecter</button>' +
+    '<button class="'+(AUTH.mode === 'creer' ? 'on' : '')+'" data-act="auth:mode" data-id="creer">Créer un compte</button>' +
+  '</div>';
+}
+function authPanelHTML(){
+  const creer = AUTH.mode === 'creer';
+  return '<div class="auth-wrap">' +
+    '<div class="auth-brand">'+brandMark() +
+      '<div><div class="auth-t">Ton compte Pulse</div>' +
+        '<div class="auth-s">'+(creer ? 'Quelques secondes, et ta journée est sauvegardée.' : 'Retrouve ta journée sur tous tes appareils.')+'</div>' +
+      '</div></div>' +
+    authSegHTML() +
+    '<form class="auth-form" data-form="auth" novalidate>' +
+      (creer ? '<label class="f"><span>Prénom <i style="font-style:normal;color:var(--ink3)">(facultatif)</i></span>' +
+        '<input class="f" type="text" data-auth="prenom" value="'+esc(AUTH.prenom || state.user.prenom || '')+'" placeholder="Yasmine" autocomplete="given-name"/></label>' : '') +
+      '<label class="f"><span>Email</span>' +
+        '<input class="f" type="email" inputmode="email" data-auth="email" value="'+esc(AUTH.email || '')+'" placeholder="prenom@exemple.com" autocomplete="email" autocapitalize="none" spellcheck="false"/></label>' +
+      '<label class="f"><span>Mot de passe</span>' +
+        '<input class="f" type="password" data-auth="mdp" value="'+esc(AUTH.mdp || '')+'" placeholder="'+(creer ? '6 caractères minimum' : 'ton mot de passe')+'" autocomplete="'+(creer ? 'new-password' : 'current-password')+'"/></label>' +
+      (AUTH.msg ? '<div class="auth-msg '+(AUTH.err ? 'err' : 'ok')+'">'+esc(AUTH.msg)+'</div>' : '') +
+      '<button class="btn dark auth-go" type="button" data-act="'+(creer ? 'auth:creer' : 'auth:connexion')+'">' +
+        (AUTH.busy ? 'Patiente un instant…' : (creer ? 'Créer mon compte' : 'Se connecter')) + '</button>' +
+    '</form>' +
+    (creer ? '' : '<div class="auth-links"><button class="auth-link" data-act="auth:reset">Mot de passe oublié ?</button></div>') +
+    '<div class="auth-or"><span>ou</span></div>' +
+    '<button class="auth-magic" data-act="auth:magic">'+icon('mail',14)+' Recevoir un lien de connexion</button>' +
+    '<p class="auth-legal">Sans compte, Pulse continue de fonctionner : ta journée reste sur cet appareil.</p>' +
+  '</div>';
+}
 function compteViewHTML(){
-  const c = cloud();
-  let s = '<div style="max-width:620px;margin:0 auto">';
-  if(state.firstRun){
-    s += '<div class="card pad" style="margin-bottom:16px;border:1px solid #FFCFA8">' +
-         '<p class="kicker">Dernière étape</p>' +
-         '<h2 class="serif" style="font-size:22px;margin:6px 0 8px">Bienvenue ' + esc(state.user.prenom||'') + ' !</h2>' +
-         '<p class="muted" style="margin:0 0 12px;font-size:13px">Crée ton compte pour <b>sauvegarder ta journée</b> et la retrouver sur ton téléphone. ' +
-         'Sans compte, elle reste sur cet appareil uniquement.</p>' +
-         '<button class="btn ghost" data-act="firstrun:later">Plus tard — voir mon cercle</button></div>';
+  const connecte = !!(CLOUD && CLOUD.user);
+  let s = '<div class="auth-page">';
+  if(!connecte){
+    if(state.firstRun){
+      s += '<p class="auth-welcome">Bienvenue ' + esc(state.user.prenom || '') +
+           ' — il ne reste qu’à créer ton compte pour ne rien perdre.</p>';
+    }
+    s += authPanelHTML();
+  } else {
+    s += '<div class="card pad" style="margin-bottom:16px"><p class="kicker">Mon compte</p>' +
+      '<div class="acc-row"><span class="acc-av">'+esc((CLOUD.user.email || 'P').slice(0,1).toUpperCase())+'</span>' +
+      '<div style="flex:1;min-width:0"><div class="acc-mail">'+esc(CLOUD.user.email || '')+'</div>' +
+      '<div class="g-sub" id="syncLine">'+esc(syncLineHTML())+'</div></div>' +
+      '<span class="acc-ok">'+icon('check',12)+' connecté</span></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
+        '<button class="btn dark" data-act="sync:now">'+icon('refresh',14)+' Synchroniser</button>' +
+        '<button class="btn ghost" data-act="auth:out">Se déconnecter</button>' +
+      '</div></div>' +
+      '<div class="card pad">' + profilFormHTML() + '</div>';
   }
-  s += '<div class="card pad" style="margin-bottom:16px"><p class="kicker">Mon compte</p>' +
-       (c && c.estConfigure
-         ? compteHTML().replace('<p class="kicker">Compte & sauvegarde</p>','')
-         : compteHTML().replace('<p class="kicker">Compte & sauvegarde</p>','')) +
-       '</div>';
-  s += '<div class="card pad">' + profilFormHTML() + '</div>';
   s += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
+       (!connecte && state.firstRun ? '<button class="btn ghost" data-act="firstrun:later">Plus tard — voir mon cercle</button>' : '') +
        (state.onboarded
-         ? '<button class="btn ghost" data-act="view" data-id="today">← Retour à aujourd’hui</button>' +
-           '<button class="btn ghost" data-act="view" data-id="cfg">Réglages</button>'
+         ? '<button class="btn ghost" data-act="view" data-id="today">← Retour à aujourd’hui</button>'
          : '<button class="btn ghost" data-act="view" data-id="ob">← Retour à l’inscription</button>') + '</div>';
   s += '</div>';
   return s;
@@ -1354,7 +1437,7 @@ function compteViewHTML(){
 
 /* ---------- 7 ter. Compte & synchronisation ---------- */
 const CLOUD = { pret:false, user:null, statut:null, chargement:false };
-const AUTH  = { email:'', mdp:'', msg:'', err:false, busy:false };
+const AUTH  = { email:'', mdp:'', prenom:'', mode:'connexion', msg:'', err:false, busy:false };
 
 function cloud(){ return (typeof window !== 'undefined' && window.PulseCloud && window.PulseCloud.pret) ? window.PulseCloud : null; }
 function cloudActif(){ const c = cloud(); return !!(c && c.estConfigure); }
@@ -1430,28 +1513,50 @@ function compteHTML(){
   return s;
 }
 async function authAction(kind){
-  const c = cloud(); if(!c) return;
-  if(!String(AUTH.email||'').trim()){ AUTH.err = true; AUTH.msg = 'Entre ton adresse email.'; render(); return; }
-  if(kind !== 'reset' && String(AUTH.mdp||'').length < 6){ AUTH.err = true; AUTH.msg = 'Mot de passe : 6 caractères minimum.'; render(); return; }
+  const c = cloud();
+  if(!c){ AUTH.err = true; AUTH.msg = 'Firebase n’est pas configuré sur cette version.'; render(); return; }
+  const mail = String(AUTH.email || '').trim();
+  if(!mail || mail.indexOf('@') === -1){ AUTH.err = true; AUTH.msg = 'Entre une adresse email valide.'; render(); focusAuth('email'); return; }
+  if(kind !== 'reset' && String(AUTH.mdp || '').length < 6){
+    AUTH.err = true; AUTH.msg = 'Le mot de passe doit faire au moins 6 caractères.'; render(); focusAuth('mdp'); return;
+  }
   AUTH.busy = true; AUTH.err = false; AUTH.msg = ''; render();
   try{
-    if(kind === 'creer') await c.creerCompte(AUTH.email, AUTH.mdp, state.user.prenom);
-    else if(kind === 'connexion') await c.connexion(AUTH.email, AUTH.mdp);
-    else await c.motDePasseOublié(AUTH.email);
-    AUTH.busy = false; AUTH.err = false;
-    AUTH.msg = (kind === 'reset') ? 'Email envoyé — vérifie ta boîte (et les indésirables).' : '';
-    AUTH.mdp = '';
+    if(kind === 'creer') await c.creerCompte(mail, AUTH.mdp, AUTH.prenom || state.user.prenom || '');
+    else if(kind === 'connexion') await c.connexion(mail, AUTH.mdp);
+    else await c.motDePasseOublie(mail);
+    AUTH.busy = false; AUTH.err = false; AUTH.mdp = '';
+    if(kind === 'reset') AUTH.msg = 'Email envoyé — vérifie ta boîte (et les indésirables).';
+    else { AUTH.msg = ''; state.firstRun = false; if(state.onboarded) state.view = 'today'; }
   } catch(e){
     AUTH.busy = false; AUTH.err = true;
-    AUTH.msg = c.messageErreur ? c.messageErreur(e) : String(e.message||e);
+    AUTH.msg = c.messageErreur ? c.messageErreur(e) : String(e.message || e);
   }
   render();
 }
-async function chargerCloud(uid){
+function focusAuth(champ){
+  const sel = '[data-auth="' + (champ || 'email') + '"]';
+  setTimeout(function(){ const el = document.querySelector(sel); if(el) el.focus(); }, 60);
+}
+async function chargerCloud(uid, essai){
   const c = cloud(); if(!c) return;
+  essai = essai || 1;
   CLOUD.chargement = true; render();
-  const d = await c.charger(uid);
+  /* le jeton Firestore peut arriver juste apres la connexion : on retente une fois */
+  let d = await c.charger(uid);
+  if(d === null && essai < 3){
+    await new Promise(function(r){ setTimeout(r, 1200); });
+    CLOUD.chargement = false;
+    return chargerCloud(uid, essai + 1);
+  }
   CLOUD.chargement = false;
+  if(d === null){
+    /* lecture impossible : on ne perd rien, on pousse ce qu'il y a sur l'appareil */
+    c.oublierEmpreintes();
+    c.synchroniserMaintenant(uid, paquetEtat()).catch(function(){});
+    render();
+    return;
+  }
   if(d && d.vide === false){
     if(d.config)   state.config = Object.assign({}, state.config, d.config);
     if(d.settings){
@@ -3025,7 +3130,24 @@ document.addEventListener('click', function(e){
     else toast('Utilise le menu du navigateur : « Installer » / « Sur l’écran d’accueil »', 3600);
     return;
   }
-  if(act === 'auth:open'){ state.view = 'compte'; state.bub = null; render(); return; }
+  if(act === 'auth:open'){ state.view = 'compte'; state.bub = null; AUTH.msg = ''; AUTH.err = false; render(); return; }
+  if(act === 'auth:mode'){ AUTH.mode = (id === 'creer' ? 'creer' : 'connexion'); AUTH.msg = ''; AUTH.err = false; render(); focusAuth(); return; }
+  if(act === 'auth:magic'){
+    const c0 = cloud(); if(!c0){ toast('Firebase n’est pas configuré'); return; }
+    const mail = String(AUTH.email || '').trim();
+    if(!mail || mail.indexOf('@') === -1){ AUTH.err = true; AUTH.msg = 'Entre ton adresse email d’abord.'; render(); return; }
+    AUTH.busy = true; render();
+    c0.envoyerLien(mail, state.user.prenom).then(function(){
+      AUTH.busy = false; AUTH.err = false;
+      AUTH.msg = 'Lien envoyé à ' + mail + ' — ouvre-le sur cet appareil (vérifie les indésirables).';
+      render();
+    }).catch(function(e){
+      AUTH.busy = false; AUTH.err = true;
+      AUTH.msg = c0.messageErreur ? c0.messageErreur(e) : String(e.message || e);
+      render();
+    });
+    return;
+  }
   if(act === 'firstrun:later'){ state.firstRun = false; state.view = 'today'; save(); render(); return; }
   if(act === 'catchup:toggle'){
     state.catchupOpen = (state.catchupOpen !== true);
@@ -3144,6 +3266,13 @@ function getPath(obj, path){
   return o;
 }
 
+document.addEventListener('submit', function(e){
+  const f = e.target.closest ? e.target.closest('[data-form="auth"]') : null;
+  if(!f) return;
+  e.preventDefault();
+  const btn = f.querySelector('.auth-go');
+  if(btn) btn.click();
+});
 document.addEventListener('input', function(e){
   const a = e.target.closest('[data-auth]');
   if(a){ AUTH[a.dataset.auth] = a.value; return; }

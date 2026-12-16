@@ -44,23 +44,27 @@ export function cleJour(d) {
 export async function charger(uid) {
   const db = firestore();
   if (!db) return null;
+  /* chaque lecture est isolee : un document interdit ne doit pas annuler
+     la recuperation des autres (c'etait le cas avec un seul Promise.all). */
+  const lire = function (p) { return p.then(function (d) { return d; }).catch(function (e) { emettre(false, e.code || e.message); return null; }); };
   try {
     const [p, s, c, j, g] = await Promise.all([
-      getDoc(doc(db, 'users', uid)),
-      getDoc(doc(db, 'users', uid, 'settings', 'main')),
-      getDoc(doc(db, 'users', uid, 'dayConfig', 'main')),
-      getDoc(doc(db, 'users', uid, 'days', cleJour())),
-      getDocs(collection(db, 'users', uid, 'goals'))
+      lire(getDoc(doc(db, 'users', uid))),
+      lire(getDoc(doc(db, 'users', uid, 'settings', 'main'))),
+      lire(getDoc(doc(db, 'users', uid, 'dayConfig', 'main'))),
+      lire(getDoc(doc(db, 'users', uid, 'days', cleJour()))),
+      lire(getDocs(collection(db, 'users', uid, 'goals')))
     ]);
+    if (!p && !s && !c && !j) return null;         /* rien n'a pu etre lu */
     const goals = [];
-    g.forEach(function (d) { goals.push(Object.assign({ key: d.id }, d.data())); });
+    if (g) g.forEach(function (d) { goals.push(Object.assign({ key: d.id }, d.data())); });
     return {
-      profile: p.exists() ? p.data() : null,
-      settings: s.exists() ? s.data() : null,
-      config: c.exists() ? c.data() : null,
-      day: j.exists() ? j.data() : null,
+      profile: p && p.exists() ? p.data() : null,
+      settings: s && s.exists() ? s.data() : null,
+      config: c && c.exists() ? c.data() : null,
+      day: j && j.exists() ? j.data() : null,
       goals: goals.length ? goals : null,
-      vide: !(c.exists() || j.exists())
+      vide: !((c && c.exists()) || (j && j.exists()))
     };
   } catch (e) {
     emettre(false, e.code || e.message);

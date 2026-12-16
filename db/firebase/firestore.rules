@@ -62,12 +62,18 @@ service cloud.firestore {
       }
 
       // ---------- objectifs ----------
+      // IMPORTANT : la lecture doit etre une regle SEPAREE. Une regle unique
+      // "allow read, write: if ... request.resource.data ..." fait echouer
+      // toute lecture (request.resource vaut null en lecture) -> permission-denied
+      // sur la liste des objectifs, ce qui cassait toute la synchronisation.
       match /goals/{goalId} {
-        allow read, write: if isOwner(uid)
+        allow read: if isOwner(uid);
+        allow create, update: if isOwner(uid)
           && request.resource.data.title is string
           && request.resource.data.weekly is int
           && request.resource.data.weekly >= 1
           && request.resource.data.weekly <= 21;
+        allow delete: if isOwner(uid);
 
         match /logs/{logId} {
           allow read, write: if isOwner(uid);

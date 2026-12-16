@@ -35,8 +35,13 @@ et le site ne doivent jamais diverger :
 
 ```powershell
 cd $HOME\Desktop\PULSE\pulse
-.\deploy.ps1 -Message "feat: ce que j'ai changé"
+.\deploy.cmd -Message "feat: ce que j'ai changé"
 ```
+
+`deploy.cmd` est un simple lanceur : il appelle `deploy.ps1` avec
+`-ExecutionPolicy Bypass`, donc **Windows ne bloque plus** avec l'erreur
+« fichier non signé numériquement ». Double-clic = déploiement avec message par défaut.
+`deploy.ps1` reste utilisable directement si ta stratégie autorise les scripts locaux.
 
 Le script enchaîne : reconstruction de `index.html`, contrôle de syntaxe,
 `git add -A` + commit, `git push`, puis `firebase deploy --only hosting`.
@@ -47,6 +52,15 @@ Le script enchaîne : reconstruction de `index.html`, contrôle de syntaxe,
 | `-SansDeploy` | commit + push seulement, le site n'est pas publié |
 
 Sous macOS / Linux : `./deploy.sh "feat: ..."` (ou `./deploy.sh "..." --sans-deploy`).
+
+### Si Windows refuse le script
+
+| Erreur | Solution |
+|---|---|
+| `PSSecurityException` / « non signé numériquement » | lance `deploy.cmd` (contournement ponctuel, rien n'est modifié sur le système) |
+| tu veux autoriser durablement les scripts locaux | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
+| « cannot be loaded because running scripts is disabled » | même chose : `-Scope Process -ExecutionPolicy Bypass` dans la fenêtre en cours |
+| le fichier vient d'un zip téléchargé | `Unblock-File .\deploy.ps1` (retire la marque « vient d'Internet ») |
 
 Branche unique `main`, dépôt privé : <https://github.com/Formajob/pulse>.
 Le workflow `.github/workflows/ci.yml` revérifie à chaque push que `index.html`
@@ -141,6 +155,49 @@ du hub : orange → rose → violet, dans le sens des aiguilles.
 
 Les **heures du cadran** (toutes les 2 h) restent visibles sur téléphone, pour situer un bloc
 dans la vraie journée. Les petits traits de graduation, eux, restent masqués sur mobile.
+
+## Ce qui est stocké dans Firestore
+
+Projet **acx-pulse**. Le local (localStorage) reste la source de vérité ; Firestore reçoit une
+copie à chaque sauvegarde, avec un anti-rebond de 1,2 s et un envoi différentiel (seuls les
+documents modifiés partent, dans un `writeBatch`).
+
+| Chemin | Contenu |
+|---|---|
+| `users/{uid}` | prénom, nom, téléphone, email, ville, timezone, `createdAt` |
+| `users/{uid}/settings/main` | rappels, rapports, **historique 60 jours** (scores + minutes par activité) |
+| `users/{uid}/dayConfig/main` | réveil/sommeil, travail, prières, repas, sport, blocs, tâches perso |
+| `users/{uid}/days/{AAAA-MM-JJ}` | blocs du jour, `done` / `skipped` / `resDone` (tableaux d'ids), score |
+| `users/{uid}/goals/{clé}` | objectifs, cible hebdomadaire, échéance |
+
+Lecture au démarrage : profil, réglages, config, journée du jour, objectifs. Compte neuf →
+l'appareil pousse son contenu ; compte existant → l'appareil récupère et affiche
+« Journée synchronisée depuis ton compte ».
+
+### Piège corrigé : une règle Firestore qui bloque toute la lecture
+
+```js
+// FAUX : request.resource est null en lecture -> permission-denied sur la liste
+match /goals/{goalId} {
+  allow read, write: if isOwner(uid) && request.resource.data.title is string ...
+```
+
+Les lectures sont désormais des règles **séparées** des écritures, et `charger()` isole chaque
+document : un document refusé n'annule plus la récupération des autres. Le client retente
+trois fois (le jeton Firestore arrive parfois juste après la connexion).
+
+## Connexion
+
+La vue **Compte** n'affiche qu'une chose à la fois :
+
+- **non connecté** → un écran de connexion avec deux onglets, `Se connecter` (email + mot de
+  passe) et `Créer un compte` (prénom facultatif, email, mot de passe). Une seule action
+  principale, `Mot de passe oublié ?`, puis un lien magique en secours. Les champs de profil
+  ne sont **pas** affichés avant la connexion.
+- **connecté** → email du compte, état de synchronisation, `Synchroniser`, `Se déconnecter`,
+  et seulement là les informations personnelles.
+
+La touche Entrée valide le formulaire ; les erreurs de saisie s'affichent dans la carte.
 
 ## Un historique qui est vrai
 
