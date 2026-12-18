@@ -32,6 +32,8 @@
       connexion: auth.connexion,
       motDePasseOublie: auth.motDePasseOublié,
       envoyerLien: auth.envoyerLien,
+      connexionGoogle: auth.connexionGoogle,
+      resultatRedirection: auth.resultatRedirection,
       deconnexion: auth.deconnexion,
       surConnexion: auth.surConnexion,
       utilisateurCourant: auth.utilisateurCourant,

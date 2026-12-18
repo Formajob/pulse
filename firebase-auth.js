@@ -14,7 +14,8 @@ import {
   sendSignInLinkToEmail, isSignInWithEmailLink, signInWithEmailLink,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, updateProfile,
-  onAuthStateChanged, signOut
+  onAuthStateChanged, signOut,
+  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
 import { getFirestore, doc, setDoc, getDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
@@ -50,11 +51,50 @@ const MSG = {
   'auth/network-request-failed': 'Pas de réseau. Réessaie quand la connexion revient.',
   'auth/unauthorized-continue-uri': 'Domaine non autorisé dans Firebase (Authorized domains).',
   'auth/invalid-action-code': 'Ce lien a déjà servi ou a expiré (1 h).',
-  'auth/operation-not-allowed': 'Active « Email/Password » dans la console Firebase.'
+  'auth/operation-not-allowed': 'Active « Email/Password » dans la console Firebase.',
+  'auth/popup-blocked': 'La fenêtre Google a été bloquée. Autorise les pop-ups, ou réessaie : la connexion passera par une redirection.',
+  'auth/popup-closed-by-user': 'Fenêtre Google fermée avant la fin de la connexion.',
+  'auth/cancelled-popup-request': 'Connexion Google annulée.',
+  'auth/account-exists-with-different-credential': 'Cet email est déjà utilisé avec un mot de passe. Connecte-toi par email + mot de passe.'
 };
 export function messageErreur(e) {
   const code = (e && (e.code || e.message)) || '';
   return MSG[code] || 'Erreur : ' + (e && e.message ? e.message : code);
+}
+
+/* ============================ COMPTE GOOGLE =============================== */
+
+/** Connexion avec le compte Google de l'appareil. Popup, puis redirection en secours. */
+export async function connexionGoogle() {
+  const f = initFirebase();
+  if (!f) throw new Error('Firebase non configuré');
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    const res = await signInWithPopup(f.auth, provider);
+    return res.user;
+  } catch (e) {
+    const code = (e && e.code) || '';
+    /* popup bloquée / navigateur mobile : on passe par une redirection */
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/popup-closed-by-user' || /mobile|android|iphone|ipad/i.test(navigator.userAgent)) {
+      await signInWithRedirect(f.auth, provider);
+      return null;
+    }
+    throw e;
+  }
+}
+
+/** Au démarrage : termine une éventuelle connexion Google par redirection. */
+export async function resultatRedirection() {
+  const f = initFirebase();
+  if (!f) return null;
+  try {
+    const r = await getRedirectResult(f.auth);
+    return r && r.user ? r.user : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 /* ============================ EMAIL + MOT DE PASSE ======================== */

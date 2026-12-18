@@ -703,6 +703,123 @@ body{
 .acc-mail{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc-ok{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:#0B6E5F;
   background:#E9F7F1;border:1px solid #C7EBDD;border-radius:20px;padding:4px 9px;white-space:nowrap}
+
+/* --- connexion Google --- */
+.auth-google{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;
+  border-radius:14px;border:1px solid #DAD2C6;background:#fff;font:inherit;font-size:13.5px;font-weight:700;
+  color:var(--ink);cursor:pointer;box-shadow:0 6px 16px -12px rgba(20,14,40,.5);transition:all .18s ease}
+.auth-google:hover{background:#FCFAF6;border-color:#C6BCAC;transform:translateY(-1px)}
+.auth-google:active{transform:none}
+
+/* --- légende du cercle du réel --- */
+.reel-lg{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:10.5px;color:var(--ink3)}
+.reel-lg span{display:inline-flex;align-items:center;gap:5px}
+.reel-lg i{width:9px;height:9px;border-radius:3px;display:block}
+
+/* --- actions dans la bulle --- */
+.bub-acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.bub-act{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:11px;
+  border:1px solid var(--line);background:#fff;font:inherit;font-size:11.5px;font-weight:700;color:var(--ink2);
+  cursor:pointer;transition:all .16s ease}
+.bub-act:hover{background:#FFF7EC;border-color:#FFCFA8;color:var(--ink)}
+.bub-act[data-act="block:skip"]:hover{background:#FDECEA;border-color:#F7CDC6;color:#A62D1B}
+
+/* --- ressources recommandées --- */
+.reco-list{display:grid;gap:8px}
+.reco{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;text-decoration:none;
+  background:#FBF8F2;border:1px solid var(--line2);transition:all .18s ease}
+.reco:hover{background:#fff;border-color:#E6DCCB;transform:translateY(-1px);box-shadow:0 10px 24px -18px rgba(20,14,40,.6)}
+.reco-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.reco-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.reco-tx b{font-size:12.8px;color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reco-tx i{font-style:normal;font-size:11px;color:var(--ink3)}
+.reco svg{color:var(--ink3);flex:none}
+.res-rec{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:#0B6E5F;
+  background:#E9F7F1;border:1px solid #C7EBDD;border-radius:20px;padding:3px 7px}
+
+/* --- profils d'onboarding --- */
+.profil-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.profil{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:15px;border:1px solid var(--line);
+  background:#fff;cursor:pointer;text-align:left;font:inherit;transition:all .18s ease}
+.profil:hover{border-color:#D6CBB8;transform:translateY(-1px)}
+.profil.on{border-color:#0F151B;background:#0F151B;color:#fff}
+.profil-ico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;
+  background:#F4EEE3;color:#8A6B3A}
+.profil.on .profil-ico{background:rgba(255,255,255,.14);color:#fff}
+.profil-tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.profil-tx b{font-size:12.6px;font-weight:700}
+.profil-tx i{font-style:normal;font-size:10.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profil.on .profil-tx i{color:rgba(255,255,255,.7)}
+.sep-line{height:1px;background:var(--line2);margin:16px 0 14px}
+
+/* ---------- langue ---------- */
+.lang-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--cardSolid);
+  backdrop-filter:blur(12px);box-shadow:var(--shadow);font-family:inherit;font-size:13px;font-weight:700;
+  color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:.18s}
+.lang-btn:hover{transform:translateY(-1px);border-color:#CDC4B4}
+.lang-seg{display:flex;gap:8px;margin:8px 0 4px}
+.lang-seg button{flex:1;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;transition:.18s}
+.lang-seg button:hover{border-color:#CDC4B4;color:var(--ink)}
+.lang-seg button.on{background:var(--ink);border-color:var(--ink);color:#F8F4EC;box-shadow:0 12px 22px -16px rgba(16,22,30,.9)}
+
+/* ---------- arabe / RTL ---------- */
+body.ar{font-family:"Noto Naskh Arabic","Segoe UI","Geeza Pro","Tahoma",system-ui,sans-serif;
+  letter-spacing:0}
+[dir="rtl"] .brand-txt,[dir="rtl"] .task-t,[dir="rtl"] .p-name,[dir="rtl"] .auth-t,
+[dir="rtl"] .kicker,[dir="rtl"] .card h3,[dir="rtl"] .alert p,[dir="rtl"] .g-name,
+[dir="rtl"] .res-n,[dir="rtl"] .blk-name{letter-spacing:0}
+[dir="rtl"] .task,[dir="rtl"] .lg,[dir="rtl"] .alert,[dir="rtl"] .res,[dir="rtl"] .auth-wrap,
+[dir="rtl"] .prof,[dir="rtl"] .statline{text-align:right}
+[dir="rtl"] .brand,[dir="rtl"] .top,[dir="rtl"] .tab,[dir="rtl"] .task,[dir="rtl"] .res,
+[dir="rtl"] .prof,[dir="rtl"] .alert,[dir="rtl"] .auth-brand,[dir="rtl"] .btn,
+[dir="rtl"] .chip,[dir="rtl"] .auth-google{align-items:center}
+[dir="rtl"] .bub-acts,[dir="rtl"] .auth-seg,[dir="rtl"] .tabs{direction:rtl}
+[dir="rtl"] .num,[dir="rtl"] .time,[dir="rtl"] .hm,[dir="rtl"] .ring-hint{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] input[type="time"],[dir="rtl"] input[type="number"],[dir="rtl"] .tab-n{direction:ltr;text-align:center}
+[dir="rtl"] .reel-lg{direction:rtl}
+body.ar svg text{font-family:"Noto Naskh Arabic","Segoe UI",system-ui,sans-serif}
+body.ar .blk-label,body.ar .ring-hint{font-size:10px}
+body.ar .hub-score,body.ar .hub-s{direction:ltr}
+[dir="rtl"] .dots{direction:rtl}
+body.ar .hub-score em,body.ar .hub-s{unicode-bidi:isolate}
+body.ar .bub{max-width:min(320px,84vw)}
+
+/* ---------- bulle : sortie tache par tache ---------- */
+.bub-trow{display:flex;align-items:center;gap:2px;border-radius:9px}
+.bub-trow:hover{background:#F8F5EE}
+.bub-trow .bub-task{flex:1;min-width:0}
+.bub-trow:hover .bub-task{background:transparent}
+.bub-ta{width:22px;height:22px;flex:0 0 auto;border-radius:7px;border:1px solid transparent;background:transparent;
+  display:grid;place-items:center;color:#B7AE9D;cursor:pointer;opacity:0;transition:.16s}
+.bub-trow:hover .bub-ta,.bub-ta:focus-visible{opacity:1}
+.bub-ta.undo{color:#B45309;border-color:#F0E1CB;background:#FBF4E9}
+.bub-ta.skip:hover{color:#DC2626;border-color:#F5D5D2;background:#FDF1F0}
+.bub-ta.undo:hover{color:#8A4B06}
+.bub-task.skip .bub-chk{border-color:#E7C9C4;background:#FBE9E6;color:#DC2626}
+.bub-task.skip .bub-chk svg{opacity:1}
+.bub-task.skip .bub-tx{color:#A08B86;text-decoration:line-through}
+@media (hover:none){ .bub-ta{opacity:.85} }
+
+/* ---------- style du cercle : « net et plat » ---------- */
+body.ring-plat .ring-gloss{display:none}
+body.ring-plat .dayring{animation:none}
+body.ring-plat .seg,
+body.ring-plat .seg .seg-path,
+body.ring-plat .seg.sel .seg-path,
+body.ring-plat .seg.past .seg-path,
+body.ring-plat .seg.late .seg-path{filter:none}
+body.ring-plat .seg-path{stroke:#FFFFFF;stroke-width:1.8;paint-order:stroke fill}
+body.ring-plat .seg.dim{opacity:1}
+body.ring-plat .has-sel .seg.dim{opacity:.42}
+body.ring-plat .seg.done .seg-path{opacity:.94}
+body.ring-plat .seg.now .seg-path{animation:none;stroke:#0F151B;stroke-width:1.8}
+body.ring-plat .seg.sel .seg-path{stroke:#0F151B;stroke-width:2.4}
+body.ring-plat .seg.sel{transform:none}
+body.ring-plat .gap path{stroke-dasharray:none;opacity:1}
+body.ring-plat .hr-tick{opacity:.6}
+body.ring-plat .nowhand line{stroke-width:1.5}
+body.ring-plat .hub-next{background:#fff;border-color:#E4DBCB}
 </style>
 </head>
 <body>
@@ -718,6 +835,434 @@ body{
    cercle animé avec repère de l'heure actuelle, alertes + suivi en haut.
    Front-only : aucune dépendance externe.
    ========================================================================= */
+
+
+/* ===================================================================
+   LANGUES — français (référence) et arabe
+   La traduction s'applique après le rendu, sur les nœuds de texte :
+   une chaîne absente du dictionnaire reste en français, rien ne casse.
+   =================================================================== */
+const AR = {
+  'Aujourd’hui':'اليوم', 'Objectifs':'الأهداف', 'Ressources':'المصادر',
+  'Suivi':'المتابعة', 'Config':'الإعدادات', 'Mon compte':'حسابي',
+  'Ton cercle du jour':'دائرة يومك', 'Ajouter une tâche':'إضافة مهمة',
+  'Réel affiché':'الواقع معروض', 'Réel masqué':'الواقع مخفي',
+  'Glisse pour déplacer · touche pour ouvrir':'اسحب للنقل · المس للفتح',
+  'fait':'تم', 'déplacé / en retard':'مؤجل / متأخر', 'non fait':'لم يتم',
+  'tâche en retard':'مهمة متأخرة', 'tâches en retard':'مهام متأخرة',
+  'Rattraper':'استدراك', 'Aucune tâche en retard':'لا توجد مهام متأخرة',
+  'Tâches dépassées':'مهام فاتت', 'Fait':'تم', 'Non':'لا',
+  'Alertes du jour':'تنبيهات اليوم', 'En cours':'جارٍ', 'Suivant':'التالي',
+  'Journée terminée':'انتهى اليوم', 'Il est':'الساعة', 'du jour':'من اليوم',
+  'Tout fait':'الكل تم', 'Déplacer':'نقل', 'Non fait':'لم يتم',
+  'planifiées':'مبرمجة', 'libres':'حرة', 'réalisées':'منجزة',
+  'Déplacer ce bloc':'نقل هذه الفترة', 'Nouvelle heure':'الوقت الجديد',
+  'Durée (min)':'المدة (دقيقة)', 'Annuler':'إلغاء', 'Nouvelle tâche':'مهمة جديدة',
+  'Intitulé':'العنوان', 'Heure de début':'وقت البداية',
+  'Ajouter au cercle':'أضف إلى الدائرة', 'Créneau libre':'فترة حرة',
+  'Créneau déjà réservé':'الفترة محجوزة', 'Décaler après ma tâche':'أخّر بعد مهمتي',
+  'Annuler l’ajout':'إلغاء الإضافة', 'Tâche déjà présente':'المهمة موجودة',
+  'Score':'النتيجة', 'Série':'التتابع', 'Moyenne':'المعدل', 'Échéance':'الموعد',
+  'Score du jour':'نتيجة اليوم', 'Moyenne 7 jours':'معدل 7 أيام',
+  'Blocs complets':'فترات مكتملة', '7 derniers jours':'آخر 7 أيام',
+  '5 dernières semaines':'آخر 5 أسابيع', 'Historique':'السجل',
+  'Temps réalisé par activité · 7 jours':'الوقت المنجز حسب النشاط · 7 أيام',
+  'Jour':'اليوم', 'Tâches':'المهام', 'Statut':'الحالة', 'Excellent':'ممتاز',
+  'Correct':'مقبول', 'À rattraper':'للاستدراك', 'pas de donnée':'لا توجد بيانات',
+  'moyenne':'المعدل', 'objectif : 75 %':'الهدف: 75 %', 'jours ≥ 55 %':'أيام ≥ 55 %',
+  'aujourd’hui':'اليوم',
+  'Objectifs en cours':'أهداف جارية', 'Voir mes objectifs':'عرض أهدافي',
+  'Aucun objectif pour l’instant.':'لا أهداف حالياً.', 'Recommandé pour toi':'مقترح لك',
+  'objectif':'هدف', 'Ouvrir':'فتح', 'Marquer fait':'تعليم كمنجز', 'Tout':'الكل',
+  'Anglais':'الإنجليزية', 'Communication':'التواصل', 'Sport':'رياضة',
+  'Habitudes':'عادات', 'Focus & travail':'التركيز والعمل',
+  'Profil':'الملف الشخصي', 'Mes informations':'معلوماتي',
+  'Enregistrer mes informations':'حفظ معلوماتي', 'Ma journée type':'يومي النموذجي',
+  'Configurer ma journée':'اضبط يومي', 'Sommeil':'النوم', 'Travail':'العمل',
+  'Prières':'الصلوات', 'Repas':'الوجبات',
+  'Ton compte Pulse':'حسابك في Pulse', 'Se connecter':'تسجيل الدخول',
+  'Créer un compte':'إنشاء حساب', 'Email':'البريد الإلكتروني', 'Mot de passe':'كلمة المرور',
+  'Mot de passe oublié ?':'نسيت كلمة المرور؟', 'Continuer avec Google':'المتابعة بحساب Google',
+  'ou par email':'أو بالبريد', 'Recevoir un lien de connexion':'إرسال رابط دخول',
+  'Retour à aujourd’hui':'العودة إلى اليوم', 'Synchroniser':'مزامنة',
+  'Se déconnecter':'تسجيل الخروج', 'connecté':'متصل', 'Prénom':'الاسم الشخصي',
+  'Nom':'الاسم العائلي', 'Téléphone':'الهاتف', 'Ville':'المدينة',
+  'Email des rapports':'بريد التقارير', 'Plus tard — voir mon cercle':'لاحقاً — عرض دائرتي',
+  'Routine du matin':'روتين الصباح', 'Anglais — vocabulaire & écoute':'الإنجليزية — مفردات واستماع',
+  'Pause respiration':'استراحة تنفس', 'Admin & messages':'الإدارة والرسائل',
+  'Deep work — projet ACX':'عمل عميق — مشروع ACX', 'Communication — prise de parole':'التواصل — التحدث أمام الناس',
+  'Anglais du soir':'إنجليزية المساء', 'Journal du soir':'مذكرات المساء',
+  'Salle de sport':'قاعة الرياضة', 'Petit-déjeuner':'فطور', 'Déjeuner':'غداء', 'Dîner':'عشاء',
+  'Prière · Fajr':'صلاة · الفجر', 'Prière · Dhuhr':'صلاة · الظهر', 'Prière · Asr':'صلاة · العصر',
+  'Prière · Maghrib':'صلاة · المغرب', 'Prière · Isha':'صلاة · العشاء',
+  'Anglais professionnel':'الإنجليزية المهنية', 'Forme & énergie':'اللياقة والطاقة',
+  'Communication & impact':'التواصل والتأثير', 'Business & focus':'العمل والتركيز',
+  'Verre d’eau + étirements 5 min':'كأس ماء + تمدد 5 دقائق',
+  'Respiration 4-7-8 (3 min)':'تنفس 4-7-8 (3 دقائق)',
+  'Écrire l’intention du jour':'كتابة نية اليوم',
+  '15 cartes de vocabulaire (Quizlet)':'15 بطاقة مفردات (Quizlet)',
+  '1 épisode « 6 Minute English »':'حلقة « 6 Minute English »',
+  'Répéter 5 phrases à voix haute':'ترديد 5 جمل بصوت عالٍ',
+  'Marcher 10 min sans écran':'المشي 10 دقائق بلا شاشة',
+  'Boîte mail à zéro (25 min)':'صندوق البريد إلى الصفر (25 دقيقة)',
+  'Bloc 1 · priorité n°1 (45 min)':'الفترة 1 · الأولوية الأولى (45 دقيقة)',
+  'Bloc 2 · seconde priorité (45 min)':'الفترة 2 · الأولوية الثانية (45 دقيقة)',
+  'Échauffement vocal + articulation (5 min)':'تسخين صوتي + نطق (5 دقائق)',
+  'Expliquer une idée en 60 s (enregistré)':'اشرح فكرة في 60 ثانية (مسجل)',
+  'Réécoute + 1 point à améliorer':'إعادة الاستماع + نقطة للتحسين',
+  'Échauffement 8 min':'تسخين 8 دقائق', 'Séance principale':'الحصة الرئيسية',
+  'Étirements 10 min':'تمدد 10 دقائق', 'Quiz de niveau (10 min)':'اختبار مستوى (10 دقائق)',
+  '1 vidéo VO + 3 notes':'فيديو بلغته + 3 ملاحظات',
+  'Étudiant':'طالب', 'Salarié':'موظف', 'Indépendant':'مستقل', 'Parent / foyer':'أسرة / منزل',
+  'Enregistrer':'حفظ', 'Fermer':'إغلاق', 'Ajouter':'إضافة', 'Retour':'رجوع',
+  'Continuer':'متابعة', 'Générer ma journée':'أنشئ يومي', 'Chargement':'جارٍ التحميل'
+};
+
+/* Deuxième vague : écrans complets (accueil, onboarding, config, ressources). */
+const AR_PLUS = {
+  /* accueil */
+  'Installe Pulse sur ton téléphone':'ثبّت Pulse على هاتفك',
+  'Icône sur l’écran d’accueil, plein écran, accessible hors réseau':'أيقونة على الشاشة الرئيسية، بملء الشاشة، وتعمل بدون شبكة',
+  'Installer':'تثبيت','Plus tard':'لاحقاً','7 jours':'7 أيام','j':'ي','auj.':'اليوم',
+  'Ta journée est prête, Yasmine !':'يومك جاهز يا ياسمين!',
+  '(7 jours)':'(7 أيام)',
+  'Sommeil, travail, prières, repas, sport : tout est paramétrable.':'النوم، العمل، الصلوات، الوجبات، الرياضة: كل شيء قابل للضبط.',
+  'prototype — un produit':'نموذج أولي — من إنتاج',
+  /* objectifs */
+  'parler en réunion sans hésiter':'التحدث في الاجتماع بثقة',
+  'progresser en force et en endurance':'التقدم في القوة والتحمل',
+  'prise de parole claire et structurée':'حديث واضح ومنظم',
+  'faire avancer le produit chaque jour':'تقدّم المنتج كل يوم',
+  'Niveau':'المستوى','dans 90 jours':'خلال 90 يوماً','dans 62 jours':'خلال 62 يوماً',
+  '30 min vocabulaire + écoute chaque matin':'30 دقيقة مفردات واستماع كل صباح',
+  '1 quiz de niveau par semaine':'اختبار مستوى واحد أسبوعياً',
+  '2 min d’enregistrement à voix haute':'دقيقتان تسجيل بصوت عالٍ',
+  'Séance full body':'حصة لكامل الجسم','Objectif 10 000 pas':'هدف 10 آلاف خطوة',
+  'Étirements 10 min le soir':'تمدد 10 دقائق مساءً',
+  '1 drill d’articulation':'تمرين نطق واحد','1 explication en 60 s (enregistrée)':'شرح في 60 ثانية (مسجل)',
+  '1 TED + notes de structure':'محادثة TED + ملاحظات الهيكل',
+  '1 bloc de deep work non négociable':'فترة عمل عميق غير قابلة للتنازل',
+  '1 livrable visible par jour':'مخرج مرئي كل يوم','Revue hebdo du pipeline':'مراجعة أسبوعية للمشروع',
+  'Nouvel objectif':'هدف جديد',
+  'Langue, sport, communication, business… Pulse ajoute les blocs et les ressources.':'لغة، رياضة، تواصل، عمل… Pulse يضيف الفترات والمصادر.',
+  'Logger':'تسجيل','cette semaine':'هذا الأسبوع',
+  /* ressources */
+  'Tiré de tes objectifs actifs (Anglais professionnel · Forme & énergie).':'مستخرج من أهدافك النشطة (الإنجليزية المهنية · اللياقة والطاقة).',
+  'TED Masterclass — public speaking':'TED Masterclass — التحدث أمام الجمهور',
+  'Drill : expliquer une idée en 60 secondes':'تمرين: اشرح فكرة في 60 ثانية',
+  'Vinh Giang — voix & impact':'Vinh Giang — الصوت والتأثير',
+  'Formation':'تكوين','Exercice':'تمرين','Vidéos':'فيديوهات','Programme':'برنامج','Guide':'دليل','Méthode':'منهج','Podcast':'بودكاست','Quiz':'اختبار',
+  'Structure d’un discours, présence, gestion du trac.':'هيكل الخطاب، الحضور، والتحكم في التوتر.',
+  'Méthode PREP (Point, Raison, Exemple, Point) + enregistrement au téléphone.':'طريقة PREP (فكرة، سبب، مثال، فكرة) + تسجيل بالهاتف.',
+  'Techniques de voix, pauses et respiration pour être écouté.':'تقنيات الصوت والوقفات والتنفس لتكون مسموعاً.',
+  'BBC Learning English — 6 Minute English':'BBC Learning English — 6 Minute English',
+  'Un épisode par jour : écoute active, vocabulaire et transcription.':'حلقة كل يوم: استماع نشط، مفردات ونص مكتوب.',
+  'Test de niveau Cambridge (gratuit)':'اختبار مستوى كامبريدج (مجاني)',
+  'Évalue ton niveau réel et mesure ta progression toutes les 4 semaines.':'قيّم مستواك الحقيقي وقس تقدمك كل 4 أسابيع.',
+  'English with Lucy — prononciation':'English with Lucy — النطق',
+  'Chaîne YouTube : accent britannique, expressions pro, erreurs fréquentes.':'قناة يوتيوب: اللكنة البريطانية، تعابير مهنية، أخطاء شائعة.',
+  'Rachel’s English — American accent':'Rachel’s English — اللكنة الأمريكية',
+  'Travail de la prononciation et du rythme de phrase.':'تمرين على النطق وإيقاع الجملة.',
+  'Nike Training Club — full body 3×/sem':'Nike Training Club — كامل الجسم 3 مرات أسبوعياً',
+  'Programme guidé, séances de 30 à 45 min, sans matériel ou presque.':'برنامج موجّه، حصص من 30 إلى 45 دقيقة، بدون معدات تقريباً.',
+  'MadFit — séances courtes':'MadFit — حصص قصيرة',
+  'Séances 15–30 min à la maison, idéales les jours chargés.':'حصص 15–30 دقيقة في المنزل، مثالية للأيام المزدحمة.',
+  'Protocole étirements 10 min':'بروتوكول تمدد 10 دقائق',
+  'Routine du soir pour la récupération et le sommeil.':'روتين مسائي للاستشفاء والنوم.',
+  'Atomic Habits — fiche de mise en œuvre':'Atomic Habits — بطاقة التطبيق',
+  'Empiler les habitudes sur des déclencheurs existants.':'اربط العادات بمحفزات موجودة.',
+  'Deep Work — planification par blocs':'Deep Work — التخطيط بفترات',
+  'Définir 1 priorité par bloc, protéger 2 blocs de 50 min.':'حدد أولوية واحدة لكل فترة، واحمِ فترتين من 50 دقيقة.',
+  'Chaque ressource validée alimente ton suivi et peut apparaître dans le rapport envoyé par email.':'كل مصدر تنجزه يغذي متابعتك وقد يظهر في التقرير المرسل بالبريد.',
+  'Tous':'الكل','Intermédiaire':'متوسط','Débutant +':'مبتدئ +','Débutant':'مبتدئ','Avancé':'متقدم',
+  'À l’aise':'مرتاح','Confirmé':'متمرس','Idéation':'تصور','Lancement':'إطلاق','Croissance':'نمو',
+  'séances':'حصص','sessions':'حصص','drills':'تمارين','blocs':'فترات',
+  /* suivi */
+  'Chaque case est une journée : plus la couleur est dense, plus la journée a été tenue. Les cases pâles sont des jours sans donnée.':'كل مربع يوم: كلما كان اللون أغمق كان اليوم أفضل. المربعات الباهتة أيام بلا بيانات.',
+  'Rapport & alertes':'التقرير والتنبيهات',
+  'Ton récapitulatif de journée, par email':'ملخص يومك بالبريد الإلكتروني',
+  'Prévisualiser':'معاينة','Envoyer maintenant':'أرسل الآن','chaque soir à':'كل مساء في',
+  'Série de jours tenus':'سلسلة أيام ناجحة','jours tenus':'أيام ناجحة',
+  /* config */
+  'Modifier mes informations':'تعديل معلوماتي','Refaire l’onboarding':'إعادة التهيئة','Réinitialiser':'تصفير',
+  'Réveil':'الاستيقاظ','Coucher':'النوم','Nuit de':'النوم من','journée éveillée de':'اليوم اليقظ من',
+  'Le cercle se cale sur ces deux bornes.':'الدائرة تعتمد على هذين الحدين.',
+  'Travail / études':'العمل / الدراسة','Début':'البداية','Fin':'النهاية',
+  'Pause début':'بداية الاستراحة','Pause fin':'نهاية الاستراحة','Jours travaillés':'أيام العمل',
+  'Lun':'الاثنين','Mar':'الثلاثاء','Mer':'الأربعاء','Jeu':'الخميس','Ven':'الجمعة','Sam':'السبت','Dim':'الأحد',
+  'Ville (horaires indicatifs)':'المدينة (مواقيت تقريبية)','Rabat':'الرباط','Marrakech':'مراكش',
+  'Tanger':'طنجة','Fès':'فاس','Agadir':'أكادير','Paris':'باريس','Autre':'أخرى',
+  'Durée de chaque prière (min)':'مدة كل صلاة (دقيقة)','Lieu / type':'المكان / النوع','Heure':'الوقت',
+  'Jours de sport':'أيام الرياضة','Blocs d’apprentissage & habitudes':'فترات التعلم والعادات',
+  'Ajouter un bloc personnalisé':'إضافة فترة مخصصة','Ajouter un objectif':'إضافة هدف',
+  'Compte & sauvegarde':'الحساب والحفظ',
+  'Crée ton compte pour sauvegarder ta journée et la retrouver sur ton téléphone. Elle reste aussi disponible hors connexion.':'أنشئ حسابك لحفظ يومك وإيجاده على هاتفك. يبقى متوفراً أيضاً دون اتصال.',
+  'Créer mon compte':'إنشاء حسابي','J’ai déjà un compte':'لدي حساب بالفعل',
+  'Pulse s’installe sur ton téléphone (Android, iPhone) : icône sur l’écran d’accueil, plein écran, et ça marche sans réseau.':'يثبّت Pulse على هاتفك (أندرويد، آيفون): أيقونة على الشاشة الرئيسية، بملء الشاشة، ويعمل بدون شبكة.',
+  'Installer Pulse':'تثبيت Pulse',
+  'Sur iPhone : Safari → Partager → « Sur l’écran d’accueil ».':'على آيفون: Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية».',
+  'Sur Android : Chrome → menu → « Installer l’application ».':'على أندرويد: Chrome ← القائمة ← «تثبيت التطبيق».',
+  'Rappels & rapports':'التنبيهات والتقارير','Rappel du matin':'تنبيه الصباح',
+  'Résumé de ta journée à':'ملخص يومك في','Rappel du bloc suivant':'تنبيه الفترة القادمة',
+  '10 min avant chaque bloc':'10 دقائق قبل كل فترة','Rappel des prières':'تنبيه الصلوات',
+  '5 min avant chaque prière':'5 دقائق قبل كل صلاة','Revue du soir':'مراجعة المساء',
+  'Bilan et intention à':'الحصيلة والنية في','Rapport quotidien par email':'تقرير يومي بالبريد',
+  'Récapitulatif chaque soir':'ملخص كل مساء','Résumé hebdomadaire':'ملخص أسبوعي',
+  'Objectifs et progression le dimanche':'الأهداف والتقدم كل أحد','mode web':'وضع الويب',
+  'Changer la langue':'تغيير اللغة','Langue':'اللغة',
+  /* compte */
+  'Retrouve ta journée sur tous tes appareils.':'اعثر على يومك في كل أجهزتك.',
+  'Quelques secondes, et ta journée est sauvegardée.':'ثوانٍ فقط ويُحفظ يومك.',
+  'Sans compte, Pulse continue de fonctionner : ta journée reste sur cet appareil.':'بدون حساب يبقى Pulse يعمل: يومك يبقى على هذا الجهاز.',
+  '← Retour à aujourd’hui':'← العودة إلى اليوم','ou':'أو','(facultatif)':'(اختياري)',
+  'Patiente un instant…':'لحظة واحدة…','Ana':'أنا','Maroc':'المغرب',
+  /* onboarding */
+  'Ta journée. Ton niveau.':'يومك. مستواك.',
+  'Fais connaissance avec Pulse.':'تعرّف على Pulse.',
+  '9 étapes rapides pour construire une journée qui te ressemble : tes horaires, ton travail, tes prières, tes repas, ton sport, tes objectifs. Tout reste modifiable ensuite.':'9 خطوات سريعة لبناء يوم يشبهك: مواعيدك، عملك، صلواتك، وجباتك، رياضتك، أهدافك. كل شيء قابل للتعديل لاحقاً.',
+  'Email (rapports)':'البريد (للتقارير)','Tu as déjà un compte Pulse ?':'هل لديك حساب Pulse؟',
+  '← Retour':'← رجوع','Remplir l’exemple':'املأ المثال','un produit ACX':'من إنتاج ACX',
+  'Ton rythme & ton sommeil':'إيقاعك ونومك',
+  'Le cercle se cale sur ton réveil et ton coucher. C’est la base de la répartition.':'الدائرة تُبنى على استيقاظك ونومك. هذا أساس التوزيع.',
+  'Heure de réveil':'وقت الاستيقاظ','Heure de coucher':'وقت النوم','Nuit prévue :':'النوم المتوقع:',
+  '— bon équilibre.':'— توازن جيد.','Tu es plutôt…':'أنت بالأحرى…',
+  'Du matin':'صباحي','Variable':'متغير','Du soir':'مسائي',
+  'Ton travail ou tes études':'عملك أو دراستك',
+  'Ces heures deviennent des blocs non négociables. Pulse placera le reste autour.':'هذه الساعات تصبح فترات غير قابلة للتنازل، وPulse يوزع الباقي حولها.',
+  'J’ai des horaires de travail / cours':'لدي أوقات عمل / دروس',
+  'Shift, télétravail, indépendant, étudiant…':'مناوبات، عمل من المنزل، مستقل، طالب…',
+  'Intitulé (ex. Bureau, Cours, Freelance)':'التسمية (مثال: المكتب، الدروس، عمل حر)',
+  'Pause déjeuner — début':'استراحة الغداء — البداية','Pause déjeuner — fin':'استراحة الغداء — النهاية',
+  'Tes prières':'صلواتك',
+  'Pulse les bloque dans ta journée (et découpe les blocs de travail autour). Horaires indicatifs pour Casablanca — ajuste-les à ta mosquée.':'Pulse يحجزها في يومك (ويقطع فترات العمل حولها). مواقيت تقريبية للدار البيضاء — عدّلها حسب مسجدك.',
+  'Bloquer les prières dans ma journée':'احجز الصلوات في يومي',
+  'Villes disponibles : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir, Paris, Autre. Horaires calculés pour l’hiver — l’app les ajustera automatiquement en V1.':'المدن المتاحة: الدار البيضاء، الرباط، مراكش، طنجة، فاس، أكادير، باريس، أخرى. المواقيت محسوبة للشتاء — وسيضبطها التطبيق تلقائياً في النسخة 1.',
+  'Tes repas':'وجباتك',
+  'Pulse protège tes repas : ils ne seront jamais écrasés par une tâche.':'Pulse يحمي وجباتك: لن تُلغى أبداً بمهمة.',
+  'Durées : 20 min (petit-déjeuner), 45 min (déjeuner et dîner). Modifiable dans Config.':'المدد: 20 دقيقة (الفطور)، 45 دقيقة (الغداء والعشاء). قابل للتعديل في الإعدادات.',
+  'Ta salle de sport':'قاعة الرياضة',
+  'Dis-moi quand tu t’entraînes : Pulse bloque le créneau et suit tes séances.':'أخبرني متى تتمرن: Pulse يحجز الفترة ويتابع حصصك.',
+  'J’ai un créneau sport':'لدي فترة رياضة','Jours d’entraînement':'أيام التمرين',
+  'Ton objectif « Forme & énergie » se remplira automatiquement quand tu valides une séance.':'هدفك «اللياقة والطاقة» يمتلئ تلقائياً عند إتمام حصة.',
+  'D’abord, ton profil':'أولاً، ملفك',
+  'cours, révisions, langues':'دروس، مراجعة، لغات',
+  'journée de bureau, peu de temps':'يوم مكتب، وقت قليل',
+  'journées flexibles, focus long':'أيام مرنة، تركيز طويل',
+  'créneaux courts, énergie d’abord':'فترات قصيرة، الطاقة أولاً',
+  'Choisir un profil coche les objectifs et les blocs qui vont avec — tu peux tout ajuster juste après.':'اختيار ملف يحدد الأهداف والفترات المناسبة — ويمكنك تعديل كل شيء بعدها.',
+  '1 mois':'شهر','2 mois':'شهران','3 mois':'3 أشهر','6 mois':'6 أشهر','12 mois':'12 شهراً',
+  'C’est ce qui transforme un agenda en progression. Niveau actuel + échéance.':'هذا ما يحوّل الجدول إلى تقدم. المستوى الحالي + الموعد.',
+  'Étape':'خطوة','sur 9':'من 9',
+  'Fajr':'الفجر','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
+  'Tes objectifs':'أهدافك','Application':'التطبيق','Français':'الفرنسية','العربية':'العربية',
+  '· un produit':'· من إنتاج','un produit':'من إنتاج','tâches faites':'مهام تمت',
+  '· journée éveillée de':'· اليوم اليقظ من','Travail':'العمل','En cours':'جارٍ',
+  'Projet & business ACX':'مشروع ACX والعمل',
+  'Se lever, se préparer et prier':'النهوض والاستعداد والصلاة',
+  'Repas complet, sans écran':'وجبة كاملة بدون شاشة',
+  'Priorité n°1':'الأولوية 1','Priorité n°2 + messages':'الأولوية 2 + الرسائل',
+  'Priorité du bloc':'أولوية الفترة',
+  '3 lignes : fierté / friction / demain':'3 أسطر: فخر / عائق / غداً',
+  'Cocher les objectifs de la semaine':'تأشير أهداف الأسبوع',
+  'Prochain bloc':'الفترة القادمة','Série de':'سلسلة من','Journée à':'اليوم عند',
+
+  'De':'من','vers :':'إلى:','Annuler':'إلغاء',
+  'Ajoute ton prénom':'أضف اسمك الشخصي',
+  'Bloc marqué non fait — le réel le signalera en rouge':'تم تعليم الفترة كغير منجزة — سيظهر بالأحمر في الواقع',
+  'Bloc reporté — Pulse le replacera demain matin':'تم تأجيل الفترة — سيعيد Pulse جدولتها صباح الغد',
+  'Bloc réouvert':'أُعيد فتح الفترة','Bloc terminé':'اكتملت الفترة',
+  'Ce bloc est placé automatiquement — ajuste tes préférences dans Config':'هذه الفترة موضوعة تلقائياً — عدّل تفضيلاتك في الإعدادات',
+  'Ce bloc suit tes préférences — change-le dans Config':'هذه الفترة تتبع تفضيلاتك — غيّرها في الإعدادات',
+  'Choisis au moins un objectif':'اختر هدفاً واحداً على الأقل',
+  'Connecte-toi d’abord':'سجّل الدخول أولاً',
+  'Donne un intitulé à la tâche':'اكتب عنوان المهمة','Donne un intitulé à ton objectif':'اكتب عنوان هدفك',
+  'Donne un intitulé':'اكتب عنواناً',
+  'Déconnexion impossible':'تعذر تسجيل الخروج','Démo réinitialisée':'تم تصفير المثال',
+  'Email invalide — il reçoit tes rapports':'بريد غير صالح — هو الذي يتلقى تقاريرك',
+  'Exemple rempli — vérifie puis génère ta journée':'تم ملء المثال — راجع ثم أنشئ يومك',
+  'Firebase n’est pas configuré':'Firebase غير مُهيأ','Heure de début invalide':'وقت البداية غير صالح',
+  'Heure invalide':'وقت غير صالح','Informations enregistrées':'تم حفظ المعلومات',
+  'Journée recalculée':'تمت إعادة حساب اليوم',
+  'Journée synchronisée depuis ton compte':'تمت مزامنة اليوم من حسابك',
+  'La tâche dépasserait minuit':'ستتجاوز المهمة منتصف الليل',
+  'Marquée non faite — le score reste honnête':'عُلّمت كغير منجزة — النتيجة تبقى صادقة',
+  'Numéro de téléphone invalide':'رقم هاتف غير صالح','Objectif ajouté':'تمت إضافة الهدف',
+  'Objectif hebdo atteint':'بلغت هدف الأسبوع','Objectif retiré':'تم حذف الهدف',
+  'Pulse installé sur ton écran d’accueil':'تم تثبيت Pulse على شاشتك الرئيسية',
+  'Rapport envoyé à':'أُرسل التقرير إلى','Réglage mis à jour':'تم تحديث الإعداد',
+  'Session enregistrée':'تم حفظ الجلسة','Synchronisation impossible':'تعذرت المزامنة',
+  'Ta journée est prête':'يومك جاهز',
+  'Utilise le menu du navigateur : « Installer » / « Sur l’écran d’accueil »':'استخدم قائمة المتصفح: «تثبيت» / «إضافة إلى الشاشة الرئيسية»',
+  'Écris d’abord le nom de la tâche':'اكتب اسم المهمة أولاً',
+  'Déplacement annulé':'أُلغي النقل','Bloc déplacé':'تم نقل الفترة',
+  'Fait':'تم','non terminé(s)':'غير مكتملة','non terminés':'غير مكتملة',
+  'bloc(s)':'فترة','tâches':'مهام','tâche':'مهمة','tâches faites':'مهام تمت','faites':'تمت','/sem':'/أسبوع','après-midi':'بعد الزوال','matin':'صباحاً','soir':'مساءً',
+  'à':'في','de':'من','le':'','la':'','les':'','des':'','et':'و','pour':'لـ',
+  'Aujourd’hui, c’est':'اليوم هو','de la journée':'من اليوم',
+  'retard':'تأخر','Rattraper maintenant':'استدرك الآن',
+  '. Le cercle se cale sur ces deux bornes.':'· الدائرة تُبنى على هذين الحدين.',
+  '· Le cercle se cale sur ces deux bornes.':'· الدائرة تُبنى على هذين الحدين.'
+};
+Object.assign(AR, AR_PLUS);
+
+const AR_REGLES = [
+  [/^(\d+) caractères minimum$/, '$1 أحرف على الأقل'],
+  [/^ne rentrent pas aujourd.hui$/, 'لا تدخل اليوم'],
+  [/^dans (\d+) j$/, 'خلال $1 يوم'],
+  [/^(.+) — après-midi 2$/, '$1 — بعد الزوال 2'],
+  [/^(.+) — après-midi$/, '$1 — بعد الزوال'],
+  [/^(.+) — matin$/, '$1 — صباحاً'],
+  [/^(.+) — soir$/, '$1 — مساءً'],
+  [/^Annuler, garder (\d{2}:\d{2})$/, 'إلغاء، والاحتفاظ بـ $1'],
+  [/^Suivant · (.+) (\d{2}:\d{2})$/, 'التالي · $1 $2'],
+  [/^En cours · (.+) jusqu’à (\d{2}:\d{2})$/, 'جارٍ · $1 حتى $2'],
+  [/^(\d+)\s*\/\s*(\d+)\s*tâches$/, '$1 / $2 مهمة'],
+  [/^(\d+)\s*\/\s*(\d+)\s*tâches faites$/, '$1/$2 مهمة تمت'],
+  [/^(\d+)\s*tâches? faites?$/, '$1 مهمة تمت'],
+  [/^(\d+)\s*tâches? en retard$/, '$1 مهمة متأخرة'],
+  [/^(\d+)\s*%\s*du jour$/, '$1 % من اليوم'],
+  [/^(\d+)\s*tâches?$/, '$1 مهمة'],
+  [/^(\d+)\s*\/\s*(\d+)$/, '$1 / $2'],
+  [/^(\d+)\s*jours? ≥ 55 %$/, '$1 يوم ≥ 55 %'],
+  [/^(\d+)\s?h\s?(\d+)$/, '$1 س $2'],
+  [/^(\d+)\s?h$/, '$1 س'],
+  [/^(\d+)\s?min$/, '$1 دقيقة'],
+  [/^J-(\d+)$/, '$1 يوم'],
+  [/^(\d+)\s?j$/, '$1 ي'],
+  [/^dans (\d+) jours?$/, 'خلال $1 يوم'],
+  [/^Niveau : (.+) · (\d+) %$/, 'المستوى: $1 · $2 %'],
+  [/^(\d+)\/(\d+) cette semaine$/, '$1/$2 هذا الأسبوع'],
+  [/^(\d+)×\/sem · J-(\d+)$/, '$1×/أسبوع · $2 يوم'],
+  [/^Étape (\d+) \/ 9 ·?$/, 'خطوة $1 من 9'],
+  [/^Étape (\d+) \/ 9$/, 'خطوة $1 من 9'],
+  [/^Libre (\d{2}:\d{2}–\d{2}:\d{2})$/, 'حرة $1'],
+  [/^cliquer pour ajouter une tâche$/, 'المس لإضافة مهمة'],
+  [/^(\d+) bloc\(s\)$/, '$1 فترة'],
+  [/^(\d+) bloc\(s\) ne rentrent pas aujourd’hui$/, '$1 فترة لا تدخل اليوم'],
+  [/^(\d+) bloc\(s\) non terminé\(s\)$/, '$1 فترة غير مكتملة'],
+  [/^(\d+) bloc\(s\) non terminé\(s\) · (.+)$/, '$1 فترة غير مكتملة'],
+  [/^(.+) rattrapable en (\d+) min$/, '$1 قابل للاستدراك في $2 دقيقة'],
+  [/^(\d+) % de la journée$/, '$1 % من اليوم'],
+  [/^(.+) jusqu’à (\d{2}:\d{2})$/, '$1 حتى $2'],
+  [/^Travail — matin$/, 'العمل — صباحاً'],
+  [/^Travail — après-midi 2$/, 'العمل — بعد الزوال 2'],
+  [/^Travail — après-midi$/, 'العمل — بعد الزوال'],
+  [/^Travail — soir$/, 'العمل — مساءً'],
+  [/^(\d+) h (\d+) min$/, '$1 س $2 د'],
+  [/^(\d+) h$/, '$1 س'],
+  [/^(\d+) min · (\d+) tâches?$/, '$1 دقيقة · $2 مهمة'],
+  [/^(\d+) min · (.+)$/, '$1 دقيقة · $2'],
+  [/^(\d+) min avant chaque (bloc|prière)$/, '$1 دقيقة قبل كل $2'],
+  [/^Résumé de ta journée à (\d{2}:\d{2})$/, 'ملخص يومك في $1'],
+  [/^Bilan et intention à (\d{2}:\d{2})$/, 'الحصيلة والنية في $1'],
+  [/^Envoyé à (.+) chaque soir à (\d{2}:\d{2})\.?$/ , 'يُرسل إلى $1 كل مساء في $2'],
+  [/^Temps réalisé par activité · (\d+) jours$/, 'الوقت المنجز حسب النشاط · $1 أيام'],
+  [/^(.+) · en cours$/, '$1 · جارٍ'],
+  [/^(.+) · fait$/, '$1 · تم'],
+  [/^(.+) · non fait$/, '$1 · لم يتم'],
+  [/^(.+) · (\d+)\/(\d+) tâches$/, '$1 · $2/$3 مهمة'],
+  [/^v(\d+) · prototype$/, 'v$1 · نموذج أولي'],
+  [/^(\d+) jours?$/, '$1 يوم'],
+  [/^(\d+) séances?$/, '$1 حصة']
+];
+function langue(){ return (typeof state !== 'undefined' && state.lang === 'ar') ? 'ar' : 'fr'; }
+function tradTexte(txt){
+  if(langue() !== 'ar') return txt;
+  const cle = txt.trim();
+  if(!cle) return txt;
+  const direct = tradUnite(cle);
+  if(direct !== cle) return txt.replace(cle, isoNombres(direct));
+  /* fragment entouré de ponctuation : « . Le cercle se cale… » */
+  const m2 = cle.match(/^([.,;:·—–\s]*)(.+?)([.!?,;:·—–]*)$/);
+  if(m2 && m2[2] && m2[2] !== cle){
+    const core = tradUnite(m2[2]);
+    if(core !== m2[2]) return txt.replace(cle, m2[1] + isoNombres(core) + m2[3]);
+  }
+  if(cle.indexOf(' · ') !== -1){
+    let change = false;
+    const parts = cle.split(' · ').map(function(x){
+      const t = tradUnite(x);
+      if(t !== x) change = true;
+      return t;
+    });
+    if(change) return txt.replace(cle, isoNombres(parts.join(' · ')));
+  }
+  return txt;
+}
+/* Nombres, fractions, heures et pourcentages restent lisibles de gauche a droite
+   meme dans un paragraphe arabe (isolats Unicode LRI/PDI). */
+function isoNombres(v){
+  return v.replace(/[0-9][0-9\s:.,\/–\-+×%]{0,14}[0-9%]|[0-9]/g, function(m){
+    return '\u2066' + m.trim() + '\u2069';
+  });
+}
+let AR_CLES = null;
+function motsResiduels(v){
+  if(!AR_CLES){
+    AR_CLES = Object.keys(AR).filter(function(k){ return k.length > 3 && /^[A-Za-zÀ-ÿ]/.test(k); })
+      .sort(function(a,b){ return b.length - a.length; });
+  }
+  let out = v;
+  for(let i = 0; i < AR_CLES.length; i++){
+    const k = AR_CLES[i];
+    if(out.indexOf(k) !== -1 && !/[\u0600-\u06FF]/.test(k)) out = out.split(k).join(AR[k]);
+  }
+  return out;
+}
+function tradUnite(cle){
+  if(AR[cle]) return AR[cle];
+  for(let i = 0; i < AR_REGLES.length; i++){
+    if(AR_REGLES[i][0].test(cle)){
+      const v = cle.replace(AR_REGLES[i][0], AR_REGLES[i][1]);
+      if(v !== cle) return motsResiduels(v);
+      return v;
+    }
+  }
+  /* phrase connue en tête : « Bloc terminé · … », « Profil « étudiant » appliqué » */
+  if(!AR_CLES){
+    AR_CLES = Object.keys(AR).filter(function(k){ return k.length > 3 && /^[A-Za-zÀ-ÿ]/.test(k); })
+      .sort(function(a,b){ return b.length - a.length; });
+  }
+  for(let j = 0; j < AR_CLES.length; j++){
+    const k = AR_CLES[j];
+    if(cle.indexOf(k) === 0 && cle.length > k.length){
+      return AR[k] + motsResiduels(cle.slice(k.length));
+    }
+  }
+  return cle;
+}
+function appliquerStyle(){
+  if(document.body) document.body.classList.toggle('ring-plat', state.ringStyle === 'plat');
+}
+function appliquerLangue(){
+  appliquerStyle();
+  const ar = langue() === 'ar';
+  document.documentElement.lang = ar ? 'ar' : 'fr';
+  document.documentElement.dir  = ar ? 'rtl' : 'ltr';
+  if(document.body) document.body.classList.toggle('ar', ar);
+}
+function traduireDOM(){
+  if(langue() !== 'ar') return;
+  const racine = document.body;
+  if(!racine) return;
+  const walker = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null);
+  const noeuds = [];
+  while(walker.nextNode()){
+    const n = walker.currentNode;
+    if(n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+    noeuds.push(n);
+  }
+  noeuds.forEach(function(n){
+    const v = tradTexte(n.nodeValue);
+    if(v !== n.nodeValue) n.nodeValue = v;
+  });
+  racine.querySelectorAll('[title],[placeholder],[aria-label]').forEach(function(el){
+    ['title','placeholder','aria-label'].forEach(function(a){
+      const v = el.getAttribute(a);
+      if(v){ const tv = tradTexte(v); if(tv !== v) el.setAttribute(a, tv); }
+    });
+  });
+}
 
 /* ---------- 1. Icônes ---------- */
 const ICONS = {
@@ -791,68 +1336,79 @@ const CITY_PRESETS = {
   Paris:      { fajr:390, dhuhr:780, asr:930, maghrib:1050, isha:1120 },
   Autre:      { fajr:375, dhuhr:755, asr:910, maghrib:1065, isha:1145 }
 };
-const C_PRAYER = '#2F9E68', C_WORK = '#3B4FBF', C_MEAL = '#C98246', C_GYM = '#F2603C';
+const C_PRAYER = '#2F9E68', C_WORK = '#3B4FBF', C_MEAL = '#D97706', C_GYM = '#F2603C';
 
 /* blocs « flexibles » : placés par le moteur dans les trous de la journée */
 const CATALOG = [
-  { id:'routine', label:'Routine du matin', icon:'sun', color:'#F5A623', dur:30, pref:390, skill:'habitudes',
+  { id:'routine', label:'Routine du matin', icon:'sun', color:'#F59E0B', dur:30, pref:390, skill:'habitudes',
     tasks:[{id:'routine.water', t:"Verre d’eau + étirements 5 min", d:5},{id:'routine.breath', t:"Respiration 4-7-8 (3 min)", d:3},{id:'routine.intent', t:"Écrire l’intention du jour", d:5}]},
-  { id:'anglais', label:'Anglais — vocabulaire & écoute', icon:'book', color:'#4B63E8', dur:30, pref:430, skill:'anglais',
+  { id:'anglais', label:'Anglais — vocabulaire & écoute', icon:'book', color:'#4F46E5', dur:30, pref:430, skill:'anglais',
     tasks:[{id:'anglais.deck', t:"15 cartes de vocabulaire (Quizlet)", d:10},{id:'anglais.podcast', t:"1 épisode « 6 Minute English »", d:6},{id:'anglais.speak', t:"Répéter 5 phrases à voix haute", d:5}]},
-  { id:'pause', label:'Pause respiration', icon:'coffee', color:'#7CB518', dur:15, pref:660, skill:'habitudes',
+  { id:'pause', label:'Pause respiration', icon:'coffee', color:'#65A30D', dur:15, pref:660, skill:'habitudes',
     tasks:[{id:'pause.walk', t:"Marcher 10 min sans écran", d:10}]},
-  { id:'admin', label:'Admin & messages', icon:'inbox', color:'#9AA3AE', dur:30, pref:900, skill:'business',
+  { id:'admin', label:'Admin & messages', icon:'inbox', color:'#64748B', dur:30, pref:900, skill:'business',
     tasks:[{id:'admin.mail', t:"Boîte mail à zéro (25 min)", d:25}]},
-  { id:'deepwork', label:'Deep work — projet ACX', icon:'laptop', color:'#0E8F84', dur:90, pref:930, skill:'business',
+  { id:'deepwork', label:'Deep work — projet ACX', icon:'laptop', color:'#0D9488', dur:90, pref:930, skill:'business',
     tasks:[{id:'dw.one', t:"Bloc 1 · priorité n°1 (45 min)", d:45},{id:'dw.two', t:"Bloc 2 · seconde priorité (45 min)", d:45}]},
-  { id:'comm', label:'Communication — prise de parole', icon:'mic', color:'#C238B0', dur:45, pref:1150, skill:'communication',
+  { id:'comm', label:'Communication — prise de parole', icon:'mic', color:'#C026D3', dur:45, pref:1150, skill:'communication',
     tasks:[{id:'comm.warm', t:"Échauffement vocal + articulation (5 min)", d:5},{id:'comm.drill', t:"Expliquer une idée en 60 s (enregistré)", d:15},{id:'comm.review', t:"Réécoute + 1 point à améliorer", d:10}]},
-  { id:'anglais_soir', label:'Anglais du soir', icon:'headphones', color:'#8892FF', dur:30, pref:1215, skill:'anglais',
+  { id:'anglais_soir', label:'Anglais du soir', icon:'headphones', color:'#818CF8', dur:30, pref:1215, skill:'anglais',
     tasks:[{id:'as.quiz', t:"Quiz de niveau (10 min)", d:10},{id:'as.video', t:"1 vidéo VO + 3 notes", d:15}]},
   { id:'journal', label:'Journal du soir', icon:'moon', color:'#6A4BE0', dur:20, pref:1320, skill:'habitudes',
     tasks:[{id:'jr.lines', t:"3 lignes : fierté / friction / demain", d:6},{id:'jr.goals', t:"Cocher les objectifs de la semaine", d:4}]}
 ];
 
+/* Profils de départ : un choix qui pré-remplit objectifs, blocs et ressources. */
+const PROFILS = [
+  { k:'etudiant', l:'Étudiant', ico:'book', desc:'cours, révisions, langues',
+    goals:['anglais','workout'], blocks:['routine','anglais','pause','anglais_soir','journal'] },
+  { k:'salarie', l:'Salarié', ico:'briefcase', desc:'journée de bureau, peu de temps',
+    goals:['anglais','communication','workout'], blocks:['routine','anglais','pause','admin','deepwork'] },
+  { k:'indep', l:'Indépendant', ico:'laptop', desc:'journées flexibles, focus long',
+    goals:['business','communication','anglais'], blocks:['routine','deepwork','comm','anglais','pause'] },
+  { k:'parent', l:'Parent / foyer', ico:'sun', desc:'créneaux courts, énergie d’abord',
+    goals:['workout','anglais'], blocks:['routine','pause','anglais','journal'] }
+];
 const GOAL_PRESETS = [
-  { key:'anglais', title:'Anglais professionnel', sub:'parler en réunion sans hésiter', icon:'book', color:'#4B63E8',
+  { key:'anglais', title:'Anglais professionnel', sub:'parler en réunion sans hésiter', icon:'book', color:'#4F46E5',
     weekly:5, unit:'sessions', global:35, weekBase:2, levels:['A2','B1','B2','C1'],
     actions:["30 min vocabulaire + écoute chaque matin","1 quiz de niveau par semaine","2 min d’enregistrement à voix haute"] },
   { key:'workout', title:'Forme & énergie', sub:'progresser en force et en endurance', icon:'dumbbell', color:'#F2603C',
     weekly:3, unit:'séances', global:42, weekBase:1, levels:['Débutant','Intermédiaire','Avancé'],
     actions:["Séance full body","Objectif 10 000 pas","Étirements 10 min le soir"] },
-  { key:'communication', title:'Communication & impact', sub:'prise de parole claire et structurée', icon:'mic', color:'#C238B0',
+  { key:'communication', title:'Communication & impact', sub:'prise de parole claire et structurée', icon:'mic', color:'#C026D3',
     weekly:3, unit:'drills', global:22, weekBase:1, levels:['Débutant','À l’aise','Confirmé'],
     actions:["1 drill d’articulation","1 explication en 60 s (enregistrée)","1 TED + notes de structure"] },
-  { key:'business', title:'Projet & business ACX', sub:'faire avancer le produit chaque jour', icon:'target', color:'#0E8F84',
+  { key:'business', title:'Projet & business ACX', sub:'faire avancer le produit chaque jour', icon:'target', color:'#0D9488',
     weekly:5, unit:'blocs', global:28, weekBase:2, levels:['Idéation','Lancement','Croissance'],
     actions:["1 bloc de deep work non négociable","1 livrable visible par jour","Revue hebdo du pipeline"] }
 ];
 
 const RESOURCES = [
   { id:'r1', skill:'anglais', type:'Podcast', title:"BBC Learning English — 6 Minute English", level:'B1 – C1', mins:6,
-    desc:"Un épisode par jour : écoute active, vocabulaire et transcription.", url:'https://www.bbc.co.uk/learningenglish/english/features/6-minute-english', tc:'#4B63E8' },
+    desc:"Un épisode par jour : écoute active, vocabulaire et transcription.", url:'https://www.bbc.co.uk/learningenglish/english/features/6-minute-english', tc:'#4F46E5' },
   { id:'r2', skill:'anglais', type:'Quiz', title:"Test de niveau Cambridge (gratuit)", level:'A2 – C2', mins:15,
-    desc:"Évalue ton niveau réel et mesure ta progression toutes les 4 semaines.", url:'https://www.cambridgeenglish.org/test-your-english/', tc:'#F5A623' },
+    desc:"Évalue ton niveau réel et mesure ta progression toutes les 4 semaines.", url:'https://www.cambridgeenglish.org/test-your-english/', tc:'#F59E0B' },
   { id:'r3', skill:'anglais', type:'Vidéos', title:"English with Lucy — prononciation", level:'B1 – C1', mins:12,
     desc:"Chaîne YouTube : accent britannique, expressions pro, erreurs fréquentes.", url:'https://www.youtube.com/@EnglishwithLucy', tc:'#F2603C' },
   { id:'r4', skill:'anglais', type:'Vidéos', title:"Rachel’s English — American accent", level:'B1 – C1', mins:10,
-    desc:"Travail de la prononciation et du rythme de phrase.", url:'https://www.youtube.com/@rachelsenglish', tc:'#0E8F84' },
+    desc:"Travail de la prononciation et du rythme de phrase.", url:'https://www.youtube.com/@rachelsenglish', tc:'#0D9488' },
   { id:'r5', skill:'communication', type:'Formation', title:"TED Masterclass — public speaking", level:'Tous', mins:45,
-    desc:"Structure d’un discours, présence, gestion du trac.", url:'https://www.ted.com/playlists/574/masterclass', tc:'#C238B0' },
+    desc:"Structure d’un discours, présence, gestion du trac.", url:'https://www.ted.com/playlists/574/masterclass', tc:'#C026D3' },
   { id:'r6', skill:'communication', type:'Exercice', title:"Drill : expliquer une idée en 60 secondes", level:'Tous', mins:10,
-    desc:"Méthode PREP (Point, Raison, Exemple, Point) + enregistrement au téléphone.", url:'https://www.toastmasters.org/', tc:'#C98246' },
+    desc:"Méthode PREP (Point, Raison, Exemple, Point) + enregistrement au téléphone.", url:'https://www.toastmasters.org/', tc:'#D97706' },
   { id:'r7', skill:'communication', type:'Vidéos', title:"Vinh Giang — voix & impact", level:'Tous', mins:14,
-    desc:"Techniques de voix, pauses et respiration pour être écouté.", url:'https://www.youtube.com/@askvinh', tc:'#4B63E8' },
+    desc:"Techniques de voix, pauses et respiration pour être écouté.", url:'https://www.youtube.com/@askvinh', tc:'#4F46E5' },
   { id:'r8', skill:'workout', type:'Programme', title:"Nike Training Club — full body 3×/sem", level:'Intermédiaire', mins:45,
     desc:"Programme guidé, séances de 30 à 45 min, sans matériel ou presque.", url:'https://www.nike.com/ntc-app', tc:'#F2603C' },
   { id:'r9', skill:'workout', type:'Vidéos', title:"MadFit — séances courtes", level:'Débutant +', mins:20,
-    desc:"Séances 15–30 min à la maison, idéales les jours chargés.", url:'https://www.youtube.com/@MadFit', tc:'#F5A623' },
+    desc:"Séances 15–30 min à la maison, idéales les jours chargés.", url:'https://www.youtube.com/@MadFit', tc:'#F59E0B' },
   { id:'r10', skill:'workout', type:'Guide', title:"Protocole étirements 10 min", level:'Tous', mins:10,
-    desc:"Routine du soir pour la récupération et le sommeil.", url:'https://www.nike.com/ntc-app', tc:'#0E8F84' },
+    desc:"Routine du soir pour la récupération et le sommeil.", url:'https://www.nike.com/ntc-app', tc:'#0D9488' },
   { id:'r11', skill:'habitudes', type:'Méthode', title:"Atomic Habits — fiche de mise en œuvre", level:'Tous', mins:12,
-    desc:"Empiler les habitudes sur des déclencheurs existants.", url:'https://jamesclear.com/atomic-habits', tc:'#7CB518' },
+    desc:"Empiler les habitudes sur des déclencheurs existants.", url:'https://jamesclear.com/atomic-habits', tc:'#65A30D' },
   { id:'r12', skill:'business', type:'Méthode', title:"Deep Work — planification par blocs", level:'Tous', mins:15,
-    desc:"Définir 1 priorité par bloc, protéger 2 blocs de 50 min.", url:'https://calnewport.com/books/deep-work/', tc:'#0E8F84' }
+    desc:"Définir 1 priorité par bloc, protéger 2 blocs de 50 min.", url:'https://calnewport.com/books/deep-work/', tc:'#0D9488' }
 ];
 const SKILL_LABEL = { all:'Tout', anglais:'Anglais', communication:'Communication', workout:'Sport', habitudes:'Habitudes', business:'Focus & travail' };
 
@@ -868,6 +1424,7 @@ const store = (function(){
   };
 })();
 const STORE_KEY = 'pulse.state.v1';
+const LANG_KEY = 'pulse.lang';
 
 /* ---------- 4. Utilitaires ---------- */
 const pad2 = n => (n < 10 ? '0' : '') + n;
@@ -898,10 +1455,14 @@ function num(v, dflt){
 }
 const uid = () => Math.random().toString(36).slice(2,8);
 function frLong(d){
-  const s = (d||new Date()).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const loc = (typeof state !== 'undefined' && state.lang === 'ar') ? 'ar-MA' : 'fr-FR';
+  const s = (d||new Date()).toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long'});
   return s.charAt(0).toUpperCase()+s.slice(1);
 }
-function frShort(d){ return (d||new Date()).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}); }
+function frShort(d){
+  const loc = (typeof state !== 'undefined' && state.lang === 'ar') ? 'ar-MA' : 'fr-FR';
+  return (d||new Date()).toLocaleDateString(loc,{weekday:'short',day:'numeric',month:'short'});
+}
 const addMonths = (d,n) => { const x = new Date(d); x.setMonth(x.getMonth()+n); return x; };
 function daysUntil(iso){
   const t = new Date(iso+'T00:00:00'), n = new Date(); n.setHours(0,0,0,0);
@@ -950,7 +1511,7 @@ function defaultConfig(){
 }
 function freshState(){
   return {
-    view:'today', onboarded:false, sel:null, bub:null, intro:false, resFilter:'all', showReal:true,
+    view:'today', onboarded:false, sel:null, bub:null, intro:false, resFilter:'all', showReal:true, lang:'fr', ringStyle:'relief',
     user:{ prenom:'', nom:'', tel:'', email:'', ville:'Casablanca' },
     config: defaultConfig(),
     goals:[], blocks:[], done:{}, skipped:{}, resDone:{}, reports:[], history:{},
@@ -961,7 +1522,7 @@ function freshState(){
 function freshOb(){
   const c = defaultConfig();
   return {
-    step:1, prenom:'', nom:'', tel:'', email:'', ville:'Casablanca',
+    step:1, profil:'', prenom:'', nom:'', tel:'', email:'', ville:'Casablanca',
     wake:c.sleep.wake, sleep:c.sleep.sleep, chrono:'matin',
     workOn:true, workLabel:'Travail', workStart:c.work.start, workEnd:c.work.end,
     brkStart:c.work.brkStart, brkEnd:c.work.brkEnd, workDays:c.work.days.slice(),
@@ -983,11 +1544,20 @@ let state = freshState();
     if(s && s.onboarded){ state = Object.assign(freshState(), s); state.onboarded = true; state.intro = false; state.bub = null; state.sel = null; sanitizeState(); }
   } catch(e){}
 })();
+/* La langue vit a part : elle survit a la reinitialisation et au premier lancement
+   (ou l'etat n'est pas encore enregistre). */
+(function loadLang(){
+  try {
+    const l = store.get(LANG_KEY);
+    if(l === 'ar' || l === 'fr') state.lang = l;
+  } catch(e){}
+})();
 /* Remet l'etat dans un domaine valide : tout ce qui vient d'un formulaire ou d'une
    version precedente est ramene a un nombre, les blocs sont ordonnes et bornes.
    Corrige les valeurs "chaine" qui produisaient des totaux absurdes (ex. 1.49e+32 h). */
 function sanitizeState(){
   if(!state || typeof state !== 'object') return;
+  state.ringStyle = (state.ringStyle === 'plat') ? 'plat' : 'relief';
   if(!state.history || typeof state.history !== 'object' || Array.isArray(state.history)) state.history = {};
   const cfg = state.config = (state.config && typeof state.config === 'object') ? state.config : {};
   const sl = (cfg.sleep && typeof cfg.sleep === 'object') ? cfg.sleep : {};
@@ -1053,7 +1623,7 @@ function sanitizeState(){
     blocks.push(Object.assign({}, b, {
       id: b.id || ('b' + (i+1)),
       start: s0, end: e0, tasks: tasks,
-      color: b.color || '#4B63E8',
+      color: b.color || '#4F46E5',
       icon: (b.icon && ICONS[b.icon]) ? b.icon : 'spark',
       label: (typeof b.label === 'string' && b.label) ? b.label : 'Bloc'
     }));
@@ -1177,7 +1747,7 @@ function buildDay(opts){
 
   let items = CATALOG.filter(t => c.blocks.indexOf(t.id) !== -1).slice();
   (c.custom||[]).forEach(function(cu){
-    items.push({ id:cu.id, label:cu.label, icon:cu.icon||'spark', color:cu.color||'#9AA3AE', dur:cu.dur||30,
+    items.push({ id:cu.id, label:cu.label, icon:cu.icon||'spark', color:cu.color||'#64748B', dur:cu.dur||30,
       pref:cu.t||900, skill:cu.skill||'perso',
       tasks:[{ id:cu.id+'.0', t:cu.label+' — '+fmtDur(cu.dur||30), d:cu.dur||30 }] });
   });
@@ -1197,7 +1767,7 @@ function buildDay(opts){
     for(let i=0;i<wins.length;i++){
       const w = wins[i];
       if(T >= w[0] && T + it.dur <= w[1]){
-        placed.push(Object.assign({}, it, { start:T, end:T + it.dur }));
+        placed.push(Object.assign({}, it, { start:T, end:T + it.dur, moved:true }));
         const morceaux = [[w[0], T - 10], [T + it.dur + 10, w[1]]].filter(function(x){ return x[0] <= x[1] - 5; });
         wins.splice.apply(wins, [i, 1].concat(morceaux));
         return;
@@ -1207,7 +1777,7 @@ function buildDay(opts){
     for(let i=0;i<wins.length;i++){
       const w = wins[i];
       if(w[0] >= T && w[0] + it.dur <= w[1]){
-        placed.push(Object.assign({}, it, { start:w[0], end:w[0] + it.dur }));
+        placed.push(Object.assign({}, it, { start:w[0], end:w[0] + it.dur, moved:true }));
         const morceaux = [[w[0] + it.dur + 10, w[1]]].filter(function(x){ return x[1] - x[0] >= 5; });
         wins.splice.apply(wins, [i, 1].concat(morceaux));
         return;
@@ -1327,9 +1897,9 @@ function heatmapHTML(){
   }
   const coul = function(sc){
     if(sc === null) return '#F3EDE2';
-    if(sc >= 80) return '#0E8F84';
+    if(sc >= 80) return '#0D9488';
     if(sc >= 65) return '#5FA34C';
-    if(sc >= 55) return '#F5A623';
+    if(sc >= 55) return '#F59E0B';
     if(sc >= 30) return '#F2915C';
     return '#F2603C';
   };
@@ -1387,6 +1957,14 @@ function authPanelHTML(){
       '<div><div class="auth-t">Ton compte Pulse</div>' +
         '<div class="auth-s">'+(creer ? 'Quelques secondes, et ta journée est sauvegardée.' : 'Retrouve ta journée sur tous tes appareils.')+'</div>' +
       '</div></div>' +
+    '<button class="auth-google" data-act="auth:google">' +
+      '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">' +
+        '<path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7C21.8 18.9 23 15.9 23 12.3Z"/>' +
+        '<path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1a7 7 0 0 1-6.5-4.8H1.7v3a11.5 11.5 0 0 0 10.3 6.4Z"/>' +
+        '<path fill="#FBBC05" d="M5.5 14.1a7 7 0 0 1 0-4.4v-3H1.7a11.5 11.5 0 0 0 0 10.4l3.8-3Z"/>' +
+        '<path fill="#EA4335" d="M12 4.9c1.7 0 3.3.6 4.5 1.8l3.3-3.3A11.5 11.5 0 0 0 1.7 6.7l3.8 3A7 7 0 0 1 12 4.9Z"/>' +
+      '</svg> Continuer avec Google</button>' +
+    '<div class="auth-or" style="margin:14px 0 12px"><span>ou par email</span></div>' +
     authSegHTML() +
     '<form class="auth-form" data-form="auth" novalidate>' +
       (creer ? '<label class="f"><span>Prénom <i style="font-style:normal;color:var(--ink3)">(facultatif)</i></span>' +
@@ -1499,7 +2077,7 @@ function compteHTML(){
         '<button class="btn ghost" data-act="auth:connexion">J’ai déjà un compte</button>' +
         '<button class="btn ghost" data-act="auth:reset" style="font-size:12px">Mot de passe oublié ?</button>' +
       '</div>' +
-      (AUTH.msg ? '<div class="g-sub" style="margin-top:10px;font-weight:700;color:'+(AUTH.err?'#C0392B':'#0E8F84')+'">'+esc(AUTH.msg)+'</div>' : '') +
+      (AUTH.msg ? '<div class="g-sub" style="margin-top:10px;font-weight:700;color:'+(AUTH.err?'#C0392B':'#0D9488')+'">'+esc(AUTH.msg)+'</div>' : '') +
       (AUTH.busy ? '<div class="g-sub" style="margin-top:6px">Patiente un instant…</div>' : '');
     return s;
   }
@@ -1597,6 +2175,7 @@ window.addEventListener('pulse:cloud-pret', function(){
   CLOUD.pret = true;
   const c = cloud();
   if(!c || !c.estConfigure){ render(); return; }
+  if(c.resultatRedirection) c.resultatRedirection().then(function(u){ if(u){ state.firstRun = false; } }).catch(function(){});
   c.surConnexion(function(user){
     if(user){ CLOUD.user = { uid:user.uid, email:user.email }; chargerCloud(user.uid); }
     else { CLOUD.user = null; render(); }
@@ -1618,7 +2197,7 @@ const NAV = [
 ];
 function render(){
   const app = document.getElementById('app');
-  if(!state.onboarded && state.view !== 'compte'){ app.innerHTML = '<div id="topbar"></div>' + onboardingHTML(); return; }
+  if(!state.onboarded && state.view !== 'compte'){ app.innerHTML = '<div id="topbar"></div>' + onboardingHTML(); traduireDOM(); return; }
   const u = state.user;
   const initials = ((u.prenom||'E').slice(0,1) + (u.nom? u.nom.slice(0,1) : '')).toUpperCase();
   let body = '';
@@ -1637,6 +2216,8 @@ function render(){
           '<div class="brand-txt"><b>'+APP.name+'</b><i>'+APP.domain+'</i></div></div>' +
         '<div class="top-right">' +
           '<div class="pill-date">' + frLong(new Date()) + '</div>' +
+          '<button class="lang-btn" data-act="lang:toggle" title="Changer de langue / تغيير اللغة">' +
+            (langue() === 'ar' ? 'FR' : 'ع') + '</button>' +
           '<div class="avatar" title="Mon compte" data-act="auth:open" style="cursor:pointer">'+esc(initials || 'E')+'</div></div>' +
       '</div>' +
       '<div class="tabs">' + NAV.map(n =>
@@ -1660,6 +2241,7 @@ function render(){
       render.__bubT = setTimeout(function(){ const b2 = document.getElementById('bubble'); if(b2) b2.classList.remove('pop'); }, 520);
     }
   }
+  traduireDOM();
   tickNow();
 }
 
@@ -1678,9 +2260,35 @@ function sector(cx,cy,r1,r2,a0,a1){
 }
 function daySpan(){ const c = state.config || {}; const n = nightNormalize((c.sleep||{}).wake, (c.sleep||{}).sleep);
   return { t0:n.wake, t1:n.sleep }; }
+/* Statut « réel » d'un bloc : c'est ce que raconte l'anneau extérieur.
+   ok = fait · late = déplacé ou fait en retard · ko = non fait · wait = pas encore fini */
+const REEL_COULEUR = { ok:'#16A34A', late:'#F0B429', ko:'#EF4444', wait:'#D9CFBF' };
+function minVersTs(min){
+  const d = new Date(); d.setHours(0,0,0,0);
+  return d.getTime() + min * 60000;
+}
+function reelStatut(b, mNow){
+  const st = blockStats(b);
+  const fini = b.end <= (mNow === undefined ? nowInDay() : mNow);
+  const retard = b.tasks.some(function(t){
+    return state.doneAt && state.doneAt[t.id] && state.doneAt[t.id] > minVersTs(b.end);
+  });
+  if(fini && !st.all) return 'ko';
+  if(st.all && (retard || b.moved)) return 'late';
+  if(st.all) return 'ok';
+  if(b.moved) return 'late';
+  return 'wait';
+}
+function reelLegendHTML(){
+  if(state.showReal === false) return '';
+  const L = [['ok','fait'],['late','déplacé / en retard'],['ko','non fait']];
+  return '<div class="reel-lg">' + L.map(function(x){
+    return '<span><i style="background:'+REEL_COULEUR[x[0]]+'"></i>'+x[1]+'</span>';
+  }).join('') + '</div>';
+}
 function circleHTML(){
   const cx = 210, cy = 210, R = 150, rIn = R - 15, rOut = R + 15;
-  const R_REEL = 201, W_REEL = 11;   /* anneau extérieur : ce qui est réellement vécu */
+  const R_REEL = 201, W_REEL = 13;   /* anneau extérieur : ce qui est réellement vécu */
   const { t0, t1 } = daySpan();
   const span = Math.max(30, t1 - t0);
   const ang = m => clamp(((num(m) - t0) / span) * 360, -0.5, 360.5);
@@ -1689,8 +2297,14 @@ function circleHTML(){
   let s = '<svg class="dayring'+(state.bub?' has-sel':'')+'" viewBox="0 0 420 420" role="img" aria-label="Cercle de la journée">' +
     '<defs><pattern id="hatch" width="9" height="9" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">' +
     '<line x1="0" y1="0" x2="0" y2="9" stroke="#fff" stroke-width="2.4" opacity=".5"/></pattern>' +
-    '<linearGradient id="hubGrad" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="#FF9A2E"/><stop offset="52%" stop-color="#FF4D6A"/><stop offset="100%" stop-color="#7B4DFF"/>' +
+    '<linearGradient id="trackGrad" x1="0" y1="0" x2="0.7" y2="1">' +
+      '<stop offset="0%" stop-color="#F5F0E6"/><stop offset="55%" stop-color="#EFE8D9"/><stop offset="100%" stop-color="#E4DACA"/>' +
+    '</linearGradient>' +
+    '<linearGradient id="glossGrad" x1="0" y1="0" x2="0.55" y2="1">' +
+      '<stop offset="0%" stop-color="#FFFFFF" stop-opacity=".34"/>' +
+      '<stop offset="38%" stop-color="#FFFFFF" stop-opacity=".05"/>' +
+      '<stop offset="62%" stop-color="#0F151B" stop-opacity="0.0"/>' +
+      '<stop offset="100%" stop-color="#0F151B" stop-opacity=".10"/>' +
     '</linearGradient></defs>';
 
   /* graduations + libellés (toutes les 2 h) */
@@ -1704,8 +2318,8 @@ function circleHTML(){
       s += '<text class="hr-lbl" x="'+lx.toFixed(1)+'" y="'+(ly+3.5).toFixed(1)+'" text-anchor="middle" font-size="9.5" fill="#A79D8C" letter-spacing=".02em" font-family="ui-sans-serif,system-ui">'+((m/60)%24)+'h</text>';
     }
   }
-  /* piste + temps libres */
-  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#EFE8DB" stroke-width="30"/>';
+  /* piste + temps libres (piste en degrade doux : les creneaux vides ont du relief) */
+  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="url(#trackGrad)" stroke-width="30"/>';
   const ordered = state.blocks.slice().sort((a,b) => num(a.start) - num(b.start));
   const gaps = complement(ordered.map(b => [num(b.start), num(b.end)]), t0, t1);
   gaps.forEach(function(g){
@@ -1751,58 +2365,44 @@ function circleHTML(){
          '</g>';
   });
 
-  /* ---------- anneau extérieur : ce qui est RÉELLEMENT vécu ----------
-     Il ne couvre que le temps déjà écoulé (de l'heure de réveil à maintenant).
-     Le reste de la journée n'est pas encore dessiné : il n'a pas eu lieu. */
+  /* vernis : une lumiere douce en haut a gauche, une ombre en bas a droite.
+     C'est ce qui donne du relief au cercle ; desactive en style « net et plat ». */
+  s += '<circle class="ring-gloss" cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="url(#glossGrad)" stroke-width="30" pointer-events="none"/>';
+
+  /* ---------- anneau extérieur : le plan a-t-il été respecté ? ----------
+     Vert = fait · Jaune = déplacé ou fait en retard · Rouge = non fait.
+     Il ne couvre que le temps déjà écoulé et s'arrête à l'heure actuelle. */
   if(state.showReal !== false){
     const limite = Math.min(mNow, t1);
-    /* la piste ne couvre QUE le temps écoulé : l'anneau s'arrête à l'heure actuelle */
     const aDeb = ang(t0) + 0.4, aFin = ang(limite) - 0.4;
-    if(aFin > aDeb) s += '<path d="'+arcPath(cx,cy,R_REEL,aDeb,aFin)+'" fill="none" stroke="#F2ECE0" stroke-width="'+W_REEL+'" stroke-linecap="round"/>';
+    if(aFin > aDeb) s += '<path d="'+arcPath(cx,cy,R_REEL,aDeb,aFin)+'" fill="none" stroke="#F1EADD" stroke-width="'+W_REEL+'" stroke-linecap="round"/>';
     ordered.forEach(function(b){
-      if(b.start >= limite) return;                       /* pas encore vécu */
-      const st = blockStats(b);
-      let a0 = ang(b.start) + 0.8, a1 = ang(Math.min(b.end, limite)) - 0.8;
-      if(a1 - a0 < 0.6) return;
-      const frac = st.n ? (st.d / st.n) : 0;
-      const fini = b.end <= mNow;
-      let c1 = b.color, extra = '';
-      if(frac >= 1) c1 = b.color;
-      else if(fini && frac === 0){ c1 = '#F2603C'; extra = ' stroke-dasharray="3 5"'; }
-      else if(fini){ c1 = b.color; }
-      else { c1 = b.color; }
-      s += '<g class="real"><title>'+esc(b.label)+' · '+st.d+'/'+st.n+' fait'+(st.n>1?'es':'e')+
-           ' · '+hm(b.start)+'–'+hm(Math.min(b.end, limite))+(frac<1 && fini ? ' · incomplet' : '')+'</title>' +
-           '<path d="'+arcPath(cx,cy,R_REEL,a0,a1)+'" fill="none" stroke="'+c1+'" stroke-width="'+W_REEL+'"'+
-             (frac > 0 && frac < 1 ? ' opacity="'+(0.35 + 0.65*frac).toFixed(2)+'"' : '') + extra + ' stroke-linecap="butt"/>';
-      if(frac > 0 && frac < 1){
-        const aD = a0 + (a1 - a0) * frac;
-        s += '<path d="'+arcPath(cx,cy,R_REEL,a0,aD)+'" fill="none" stroke="'+b.color+'" stroke-width="'+W_REEL+'" stroke-linecap="butt"/>';
-      }
-      s += '</g>';
+      if(b.start >= limite) return;
+      const fin = Math.min(b.end, limite);
+      const a0 = ang(b.start) + 0.7, a1 = ang(fin) - 0.7;
+      if(a1 - a0 < 0.4) return;
+      const stt = reelStatut(b, mNow);
+      const col = REEL_COULEUR[stt];
+      const libelle = { ok:'fait', late:(b.moved ? 'déplacé' : 'fait en retard'), ko:'non fait', wait:'en cours' }[stt];
+      s += '<g class="real r-'+stt+'"><title>'+esc(b.label)+' · '+libelle+' · '+hm(b.start)+'–'+hm(b.end)+'</title>' +
+           '<path d="'+arcPath(cx,cy,R_REEL,a0,a1)+'" fill="none" stroke="'+col+'" stroke-width="'+W_REEL+'" stroke-linecap="butt"/>' +
+           '</g>';
     });
-    /* repère de l'heure actuelle sur l'anneau extérieur */
     if(mNow > t0 && mNow < t1){
       const an = ang(mNow);
-      const [px,py] = polar(cx,cy,R_REEL + W_REEL/2 + 4, an);
-      s += '<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="3.4" fill="#0F151B" opacity=".8"/>';
+      const p2 = polar(cx,cy,R_REEL + W_REEL/2 + 4, an);
+      s += '<circle cx="'+p2[0].toFixed(1)+'" cy="'+p2[1].toFixed(1)+'" r="3.4" fill="#0F151B" opacity=".8"/>';
     }
   }
-  /* ---------- hub : cadran du score ---------- */
-  const tot = todayTotals();
-  const rHub = 106, wHub = 8;
-  s += '<circle cx="'+cx+'" cy="'+cy+'" r="'+rHub+'" fill="none" stroke="#F1EADD" stroke-width="'+wHub+'"/>';
-  const aScore = Math.max(1.5, 360 * tot.score / 100);
-  if(tot.total){
-    s += '<path d="'+arcPath(cx,cy,rHub,0.6,aScore-0.6)+'" fill="none" stroke="url(#hubGrad)" stroke-width="'+wHub+
-         '" stroke-linecap="round"><title>'+tot.score+' % de la journée</title></path>';
-  }
-  s += '<circle cx="'+cx+'" cy="'+cy+'" r="98" fill="none" stroke="#EFE8DB" stroke-width="1.2" opacity=".8"/>';
+
+  /* ---------- hub : le centre reste nu ----------
+     Le cadran de score et le filet circulaire qui entouraient l'heure ont ete retires :
+     le pourcentage est deja ecrit sous l'heure, le cercle interieur ne servait a rien. */
 
   /* séparateur « maintenant » : la main + le point pulsant */
   const aNow = ang(mNow);
   s += '<g class="nowhand" id="nowhand" style="transform:rotate('+aNow.toFixed(2)+'deg)">' +
-         '<line x1="'+cx+'" y1="'+(cy-96)+'" x2="'+cx+'" y2="'+(cy-rOut+2)+'" stroke="#0F151B" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>' +
+         '<line x1="'+cx+'" y1="'+(cy-120)+'" x2="'+cx+'" y2="'+(cy-rOut+2)+'" stroke="#0F151B" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>' +
          '<circle cx="'+cx+'" cy="'+(cy-R)+'" r="7" fill="#fff"/>' +
          '<circle cx="'+cx+'" cy="'+(cy-R)+'" r="4.2" fill="#0F151B"/>' +
          '<circle cx="'+cx+'" cy="'+(cy-R)+'" r="6" fill="none" stroke="#0F151B" stroke-width="1.6">' +
@@ -1860,13 +2460,15 @@ function initRingDrag(){
     if(!b) return;
     drag = { g:g, b:b, src:blocDeConfig(b.id), a0:angleOf(toPt(ev)),
              x:ev.clientX, y:ev.clientY, moved:false, newStart:b.start };
-    try{ svg.setPointerCapture(ev.pointerId); }catch(e){}
+    /* PAS de capture ici : elle détournait le clic et la bulle ne s'ouvrait jamais.
+       On capture seulement quand le glissement démarre vraiment. */
   });
   svg.addEventListener('pointermove', function(ev){
     if(!drag) return;
     const d = Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y);
-    if(!drag.moved && d < 8) return;
+    if(!drag.moved && d < 10) return;
     if(!drag.src) return;
+    if(!drag.moved){ try{ svg.setPointerCapture(ev.pointerId); }catch(e){} }
     drag.moved = true;
     svg.classList.add('dragging');
     const a1 = angleOf(toPt(ev));
@@ -1899,15 +2501,8 @@ function initRingDrag(){
     state._noClick = true;
     if(!dd.src){ toast('Ce bloc suit tes préférences — change-le dans Config', 3000); return; }
     if(dd.newStart === dd.b.start) return;
-    dd.src.t(dd.newStart);
-    const oCfg = configItem(dd.b.id);
-    if(oCfg) oCfg.anchor = dd.newStart;
-    rebuild();
-    const nb2 = state.blocks.find(function(x){ return x.id === dd.b.id; });
-    save(); render();
-    const nom = esc(dd.b.label.split('—')[0].trim());
-    if(nb2 && nb2.start !== dd.newStart) toast(nom + ' placé à ' + hm(nb2.start) + ' — le créneau ' + hm(dd.newStart) + ' était pris');
-    else toast(nom + ' déplacé à ' + hm(nb2 ? nb2.start : dd.newStart));
+    /* rien n'est appliqué sans confirmation */
+    modalDeplacement(dd.b.id, dd.newStart, dd.newStart + (dd.b.end - dd.b.start), dd.b.start);
   };
   svg.addEventListener('pointerup', fin);
   svg.addEventListener('pointercancel', fin);
@@ -1926,7 +2521,7 @@ function tickNow(){
     const cur = currentBlock(), nb = nextBlock();
     const line = cur ? ('En cours · ' + cur.label.split('—')[0].trim() + ' jusqu’à ' + hm(cur.end))
       : (nb ? ('Suivant · ' + nb.label.split('—')[0].trim() + ' ' + hm(nb.start)) : 'Journée terminée');
-    lbl.innerHTML = esc(line);
+    lbl.innerHTML = esc(tradTexte(line));
   }
 }
 setInterval(tickNow, 30000);
@@ -1936,8 +2531,8 @@ function alertsList(){
   const list = [];
   const m = nowMins(), t = todayTotals();
   const cur = currentBlock(), nb = nextBlock();
-  if(cur) list.push({ ico:'clock', c:'#0E8F84', txt:'<b>En cours</b> · '+esc(cur.label)+' jusqu’à '+hm(cur.end) });
-  else if(nb) list.push({ ico:'clock', c:'#0E8F84', txt:'<b>Prochain bloc</b> à '+hm(nb.start)+' · '+esc(nb.label) });
+  if(cur) list.push({ ico:'clock', c:'#0D9488', txt:'<b>En cours</b> · '+esc(cur.label)+' jusqu’à '+hm(cur.end) });
+  else if(nb) list.push({ ico:'clock', c:'#0D9488', txt:'<b>Prochain bloc</b> à '+hm(nb.start)+' · '+esc(nb.label) });
   const missed = state.blocks.filter(b => b.end < m && !blockStats(b).all);
   if(missed.length) list.push({ ico:'bell', c:'#F2603C', txt:'<b>'+missed.length+' bloc(s)</b> non terminé(s) · '+esc(missed[0].label.split('—')[0].trim())+' rattrapable en 10 min' });
   state.goals.forEach(function(g){
@@ -1948,7 +2543,7 @@ function alertsList(){
     list.unshift({ ico:'x', c:'#F2603C', txt:'<b>'+state.unplaced.length+' bloc(s)</b> ne rentrent pas aujourd’hui · '+esc(state.unplaced.map(u=>u.label.split('—')[0].trim()).join(', ')) });
   }
   const s = streak();
-  if(s >= 2) list.push({ ico:'spark', c:'#F5A623', txt:'Série de <b>'+s+' jours</b> — garde le rythme' });
+  if(s >= 2) list.push({ ico:'spark', c:'#F59E0B', txt:'Série de <b>'+s+' jours</b> — garde le rythme' });
   if(t.total && t.score >= 80) list.push({ ico:'check', c:'#0F151B', txt:'Journée à <b>'+t.score+' %</b> · rapport prêt' });
   return list;
 }
@@ -2118,7 +2713,7 @@ function modalAjoutTache(start, end){
   openModal(
     '<div style="padding:20px 18px">' +
       '<p class="kicker">Nouvelle tâche</p>' +
-      '<h3 class="serif" style="font-size:20px;margin:4px 0 14px">Créneau libre ' + hm(start) + ' → ' + hm(end || start + dur) + '</h3>' +
+      '<h3 class="serif" dir="ltr" style="font-size:20px;margin:4px 0 14px">Créneau libre ' + hm(start) + ' → ' + hm(end || start + dur) + '</h3>' +
       '<label class="f" style="margin-bottom:10px"><span>Intitulé</span><input class="f" id="ntLabel" placeholder="Appeler le client, réviser…" autofocus/></label>' +
       '<div class="pick-grid" style="margin-bottom:12px">' +
         '<label class="f" style="margin:0"><span>Heure de début</span><input class="f" type="time" id="ntStart" step="300" value="' + hm(start) + '"/></label>' +
@@ -2148,10 +2743,44 @@ function modalConflitTache(label, t, dur, liste){
       '<p class="g-sub" style="margin:12px 0 0">« Décaler » repousse le bloc existant juste après le tien (' + hm(Math.min(1439, t + dur + 5)) + '), puis recalcule la journée.</p>' +
     '</div>');
 }
+function modalDeplacement(id, t, u, origine){
+  const b = state.blocks.find(function(x){ return x.id === id; });
+  if(!b) return;
+  const dur = Math.max(5, u - t);
+  openModal(
+    '<div style="padding:20px 18px">' +
+      '<p class="kicker">Déplacer ce bloc</p>' +
+      '<h3 class="serif" style="font-size:19px;margin:4px 0 12px">' + esc(b.label.split('—')[0].trim()) + '</h3>' +
+      '<p class="muted" style="margin:0 0 14px;font-size:12.5px">De <b>' + hm(b.start) + '–' + hm(b.end) + '</b> vers :</p>' +
+      '<div class="pick-grid" style="margin-bottom:12px">' +
+        '<label class="f" style="margin:0"><span>Nouvelle heure</span><input class="f" type="time" id="mvStart" step="300" value="' + hm(t) + '"/></label>' +
+        '<label class="f" style="margin:0"><span>Durée (min)</span><input class="f" type="number" id="mvDur" min="5" max="240" step="5" value="' + dur + '"/></label>' +
+      '</div>' +
+      (origine !== undefined ? '<p class="g-sub" style="margin:0 0 12px">Le déplacement est enregistré comme un écart au plan : le cercle du réel le signalera en jaune.</p>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button class="btn dark" data-act="move:confirm" data-id="' + id + '">' + icon('check',14) + ' Déplacer</button>' +
+        '<button class="btn ghost" data-act="modal:close">Annuler, garder ' + hm(b.start) + '</button>' +
+      '</div>' +
+    '</div>');
+}
+function appliquerDeplacement(id, t, dur){
+  const b = state.blocks.find(function(x){ return x.id === id; });
+  if(!b) return;
+  const src = blocDeConfig(id);
+  const oCfg = configItem(id);
+  if(oCfg) oCfg.dur = dur;
+  if(src){ src.t(t); if(oCfg) oCfg.anchor = t; }
+  rebuild();
+  const nb = state.blocks.find(function(x){ return x.id === id; });
+  save(); render(); closeModal();
+  const nom = b.label.split('—')[0].trim();
+  if(nb && nb.start !== t) toast(nom + ' placé à ' + hm(nb.start) + ' — ' + hm(t) + ' était pris', 3600);
+  else toast(nom + ' déplacé à ' + hm(nb ? nb.start : t));
+}
 function creerTache(label, t, dur){
   state.config.custom = state.config.custom || [];
   const id = 'c_' + Date.now().toString(36);
-  state.config.custom.push({ id:id, label:label, t:t, dur:dur, icon:'spark', color:'#9AA3AE', skill:'perso' });
+  state.config.custom.push({ id:id, label:label, t:t, dur:dur, icon:'spark', color:'#64748B', skill:'perso' });
   rebuild();
   state.sel = id; state.bub = id; state.bubFresh = true;
   save(); render(); closeModal();
@@ -2176,18 +2805,28 @@ function bubbleHTML(){
     '</div>' +
     '<div class="bub-bar"><i style="width:'+pct+'%;background:'+b.color+'"></i></div>' +
     '<div class="bub-tasks">' + b.tasks.map(function(t){
-      return '<button class="bub-task'+(state.done[t.id]?' done':'')+'" data-act="task" data-id="'+t.id+'">' +
-        '<span class="bub-chk">'+icon('check',10)+'</span>' +
-        '<span class="bub-tx">'+esc(t.t)+'</span>' +
-        '<span class="bub-d">'+t.d+'′</span>' +
-      '</button>';
+      /* chaque tache porte sa propre sortie : annuler (si faite ou non faite) ou la marquer non faite */
+      const faite = !!state.done[t.id], nonFaite = !!state.skipped[t.id];
+      const sortie = (faite || nonFaite)
+        ? '<button class="bub-ta undo" data-act="task:undo" data-id="'+t.id+'" title="Annuler" aria-label="Annuler">'+icon('refresh',11)+'</button>'
+        : '<button class="bub-ta skip" data-act="task:skip" data-id="'+t.id+'" title="Non fait" aria-label="Non fait">'+icon('x',11)+'</button>';
+      return '<div class="bub-trow'+(faite?' on-done':'')+(nonFaite?' on-skip':'')+'">' +
+        '<button class="bub-task'+(faite?' done':'')+(nonFaite?' skip':'')+'" data-act="task" data-id="'+t.id+'">' +
+          '<span class="bub-chk">'+icon('check',10)+'</span>' +
+          '<span class="bub-tx">'+esc(t.t)+'</span>' +
+          '<span class="bub-d">'+t.d+'′</span>' +
+        '</button>' + sortie + '</div>';
     }).join('') + '</div>' +
     (suggested ? '<button class="bub-res" data-act="res:go" data-id="'+suggested.id+'">' +
       '<span class="dot" style="background:'+suggested.tc+'"></span><span>'+esc(suggested.title)+'</span>'+icon('arrow',12)+'</button>' : '') +
     '<div class="bub-move">' +
-      '<button class="bub-mv" data-act="block:shift" data-id="'+b.id+'" data-n="-15" title="Avancer de 15 min">−15</button>' +
-      '<span>'+hm(b.start)+' → '+hm(b.end)+'</span>' +
-      '<button class="bub-mv" data-act="block:shift" data-id="'+b.id+'" data-n="15" title="Repousser de 15 min">+15</button>' +
+      '<button class="bub-mv" dir="ltr" data-act="block:shift" data-id="'+b.id+'" data-n="-15" title="Avancer de 15 min">−15</button>' +
+      '<span dir="ltr" style="unicode-bidi:isolate">'+hm(b.start)+' → '+hm(b.end)+'</span>' +
+      '<button class="bub-mv" dir="ltr" data-act="block:shift" data-id="'+b.id+'" data-n="15" title="Repousser de 15 min">+15</button>' +
+    '</div>' +
+    '<div class="bub-acts">' +
+      '<button class="bub-act" data-act="move:pick" data-id="'+b.id+'">'+icon('clock',13)+' Déplacer</button>' +
+      '<button class="bub-act" data-act="block:skip" data-id="'+b.id+'">'+icon('x',13)+' Non fait</button>' +
     '</div>' +
     '<div class="bub-foot"><span><b>'+st.d+'/'+st.n+'</b> tâches faites</span>' +
       '<button class="bub-all" data-act="block:all" data-id="'+b.id+'"'+(st.all?' disabled':'')+'>'+icon('check',11)+'Tout fait</button></div>' +
@@ -2302,7 +2941,8 @@ function todayHTML(){
         '</div>' +
         '<div class="circle-wrap">'+circleHTML()+hubHTML()+'</div>' +
         bubbleHTML() +
-        (state.dragHint === false ? '' : '<p class="ring-hint" id="ringHint">'+icon('drag',12)+' Glisse un segment pour le déplacer · touche-le pour ouvrir le détail</p>') +
+        reelLegendHTML() +
+        (state.dragHint === false ? '' : '<p class="ring-hint" id="ringHint">'+icon('drag',12)+' Glisse pour déplacer · touche pour ouvrir</p>') +
         '<div class="statline">'+planStats()+'</div>' +
         '<div class="legend">'+legendHTML()+'</div>' +
       '</div>' +
@@ -2361,15 +3001,51 @@ function goalsHTML(){
 }
 
 /* ---------- 13. Ressources ---------- */
+/* classement des ressources selon les objectifs du membre */
+function skillsPrioritaires(){
+  const ordre = state.goals.slice().sort(function(a,b){ return daysUntil(a.horizon) - daysUntil(b.horizon); });
+  return ordre.map(function(g){ return g.key; });
+}
+function rangRessource(r){
+  const prio = skillsPrioritaires();
+  const i = prio.indexOf(r.skill);
+  return i === -1 ? 99 : i;
+}
+function objectifDeRessource(r){
+  const g = state.goals.find(function(x){ return x.key === r.skill; });
+  return g || null;
+}
+function resRecommandees(){
+  const prio = skillsPrioritaires();
+  if(!prio.length) return [];
+  return RESOURCES.filter(function(r){ return prio.indexOf(r.skill) !== -1; })
+    .sort(function(a,b){ return rangRessource(a) - rangRessource(b); })
+    .slice(0,3);
+}
 function resHTML(){
   const f = state.resFilter;
-  const items = RESOURCES.filter(r => f === 'all' || r.skill === f);
-  return '<div class="chips">' + Object.keys(SKILL_LABEL).map(k =>
+  const items = RESOURCES.filter(r => f === 'all' || r.skill === f)
+    .sort(function(a,b){ return rangRessource(a) - rangRessource(b); });
+  const recos = f === 'all' ? resRecommandees() : [];
+  return (recos.length ?
+      '<div class="card pad" style="margin-bottom:18px;border:1px solid rgba(255,255,255,.95)">' +
+        '<p class="kicker">Recommandé pour toi</p>' +
+        '<p class="muted" style="margin:2px 0 12px;font-size:12.5px">Tiré de tes objectifs actifs' +
+          (state.goals.length ? ' (' + state.goals.slice(0,2).map(function(g){ return esc(g.title); }).join(' · ') + ')' : '') + '.</p>' +
+        '<div class="reco-list">' + recos.map(function(r){
+          const g = objectifDeRessource(r);
+          return '<a class="reco" href="'+r.url+'" target="_blank" rel="noopener" style="--tint:'+r.tc+'">' +
+            '<span class="reco-dot" style="background:'+r.tc+'"></span>' +
+            '<span class="reco-tx"><b>'+esc(r.title)+'</b><i>'+esc(r.type)+' · '+r.mins+' min'+(g?' · pour « '+esc(g.title)+' »':'')+'</i></span>' +
+            icon('arrow',13) + '</a>';
+        }).join('') + '</div></div>' : '') +
+    '<div class="chips">' + Object.keys(SKILL_LABEL).map(k =>
       '<button class="chip'+(f===k?' on':'')+'" data-act="res:filter" data-id="'+k+'">'+SKILL_LABEL[k]+'</button>').join('') + '</div>' +
     '<div class="res-grid">' + items.map(function(r){
       const done = !!state.resDone[r.id];
       return '<div class="card res'+(done?' done':'')+'">' +
         '<div class="res-top"><span class="type" style="background:'+r.tc+'1A;color:'+r.tc+'">'+esc(r.type)+'</span>' +
+          (rangRessource(r) < 99 ? '<span class="res-rec" title="Correspond à un de tes objectifs">'+icon('target',10)+' objectif</span>' : '') +
           '<span class="badge">'+r.mins+' min · '+esc(r.level)+'</span></div>' +
         '<h4>'+esc(r.title)+'</h4><p>'+esc(r.desc)+'</p>' +
         '<div class="res-foot"><a class="btn" href="'+r.url+'" target="_blank" rel="noopener">'+icon('arrow',14)+' Ouvrir</a>' +
@@ -2418,7 +3094,7 @@ function trackHTML(){
       '<table><thead><tr><th>Jour</th><th>Tâches</th><th>Score</th><th>Statut</th></tr></thead><tbody>' +
       rows.slice().reverse().map(function(r){
         if(r.vide) return '<tr><td><b>'+esc(r.label)+'</b></td><td>—</td><td><span class="muted" style="font-size:12px">pas de donnée</span></td><td>—</td></tr>';
-        const col = r.score >= 75 ? '#7CB518' : (r.score >= 55 ? '#F5A623' : '#F2603C');
+        const col = r.score >= 75 ? '#65A30D' : (r.score >= 55 ? '#F59E0B' : '#F2603C');
         return '<tr><td><b>'+esc(r.label)+'</b></td><td>'+r.done+' / '+r.total+'</td>' +
           '<td><span class="mini-bar"><i style="width:'+r.score+'%;background:'+col+'"></i></span> <span style="margin-left:6px">'+r.score+'%</span></td>' +
           '<td>'+(r.score>=75?'Excellent':r.score>=55?'Correct':'À rattraper')+'</td></tr>';
@@ -2457,7 +3133,7 @@ function cfgHTML(){
       '<div class="g-sub" style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px">' +
         '<span>'+icon('phone',13)+' '+esc(state.user.tel||'—')+'</span>' +
         '<span>'+icon('pin',13)+' '+esc(state.user.ville||'—')+'</span>' +
-        '<span>'+icon('clock',13)+' '+hm(c.sleep.wake)+' → '+hm(c.sleep.sleep)+'</span></div>' +
+        '<span dir="ltr" style="unicode-bidi:isolate">'+icon('clock',13)+' '+hm(c.sleep.wake)+' → '+hm(c.sleep.sleep)+'</span></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="btn dark" data-act="auth:open">'+icon('user',14)+' Modifier mes informations</button>' +
         '<button class="btn ghost" data-act="ob:restart">'+icon('refresh',14)+' Refaire l’onboarding</button>' +
@@ -2555,6 +3231,30 @@ function cfgHTML(){
     '</div>' +
     /* compte */
     '<div class="card pad" id="accountCard">' + compteHTML() + '</div>' +
+    /* langue */
+    '<div class="card pad" id="langCard">' +
+      '<p class="kicker">' + (langue()==='ar' ? 'اللغة' : 'Langue') + '</p>' +
+      '<div class="lang-seg">' +
+        '<button class="'+(langue()!=='ar'?'on':'')+'" data-act="lang:set" data-id="fr">Français</button>' +
+        '<button class="'+(langue()==='ar'?'on':'')+'" data-act="lang:set" data-id="ar">العربية</button>' +
+      '</div>' +
+      '<p class="g-sub" style="margin:8px 0 0">'+(langue()==='ar'
+        ? 'اللغة العربية. يمكنك العودة إلى الفرنسية في أي وقت.'
+        : 'Version arabe disponible : tout l’écran passe en arabe, de droite à gauche.')+'</p>' +
+    '</div>' +
+    /* style du cercle */
+    '<div class="card pad" id="ringCard">' +
+      '<p class="kicker">' + (langue()==='ar' ? 'شكل الدائرة' : 'Style du cercle') + '</p>' +
+      '<div class="lang-seg">' +
+        '<button class="'+(state.ringStyle!=='plat'?'on':'')+'" data-act="ring:set" data-id="relief">' +
+          (langue()==='ar' ? 'حجم ناعم' : 'Relief doux') + '</button>' +
+        '<button class="'+(state.ringStyle==='plat'?'on':'')+'" data-act="ring:set" data-id="plat">' +
+          (langue()==='ar' ? 'نت ومسطح' : 'Net et plat') + '</button>' +
+      '</div>' +
+      '<p class="g-sub" style="margin:8px 0 0">'+(langue()==='ar'
+        ? '« حجم ناعم »: لمعة خفيفة وظلال. « نت ومسطح »: ألوان صافية وحدود بيضاء، بلا لمعان ولا نبض.'
+        : '« Relief doux » : lumière et ombre légères, cercle qui bat. « Net et plat » : aplats purs, séparés par un filet blanc, sans vernis ni pulsation.')+'</p>' +
+    '</div>' +
     /* application */
     '<div class="card pad" id="appCard">' +
       '<p class="kicker">Application</p>' +
@@ -2697,7 +3397,15 @@ function onboardingHTML(){
 
   if(ob.step === 7){
     body = '<h2 class="serif" style="font-size:26px">Tes objectifs</h2>' +
-      '<p class="muted" style="margin:8px 0 18px">C’est ce qui transforme un agenda en progression. Niveau actuel + échéance.</p>' +
+      '<p class="muted" style="margin:8px 0 14px">C’est ce qui transforme un agenda en progression. Niveau actuel + échéance.</p>' +
+      '<p class="kicker" style="margin-bottom:8px">D’abord, ton profil</p>' +
+      '<div class="profil-grid">' + PROFILS.map(function(pr){
+        return '<button class="profil'+(ob.profil === pr.k ? ' on' : '')+'" data-act="ob:profil" data-id="'+pr.k+'">' +
+          '<span class="profil-ico">'+icon(pr.ico,15)+'</span>' +
+          '<span class="profil-tx"><b>'+pr.l+'</b><i>'+pr.desc+'</i></span></button>';
+      }).join('') + '</div>' +
+      '<p class="muted" style="margin:14px 0 0;font-size:11.5px">Choisir un profil coche les objectifs et les blocs qui vont avec — tu peux tout ajuster juste après.</p>' +
+      '<div class="sep-line"></div>' +
       '<div class="pick-grid">' + GOAL_PRESETS.map(function(g){
         const on = ob.goals.indexOf(g.key) !== -1;
         return '<div class="pick'+(on?' on':'')+'" style="cursor:default;align-items:flex-start">' +
@@ -2755,7 +3463,10 @@ function onboardingHTML(){
   return '<div class="ob-wrap">' +
     '<div class="top" style="padding-bottom:20px"><div class="brand">' + brandMark() +
       '<div class="brand-txt"><b>'+APP.name+'</b><i>'+APP.tagline+'</i></div></div>' +
-      '<div class="pill-date">'+APP.domain+'</div></div>' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        '<div class="pill-date">'+APP.domain+'</div>' +
+        '<button class="lang-btn" data-act="lang:toggle" title="Changer de langue / تغيير اللغة">' +
+          (langue() === 'ar' ? 'FR' : 'ع') + '</button></div></div>' +
     '<div class="card ob-card">' +
       (isGen ? '' : '<div class="dots">'+dots+'</div>') + body +
       (isGen ? '' : '<div class="ob-foot">' +
@@ -2772,13 +3483,13 @@ function onboardingHTML(){
 /* ---------- 17. Actions ---------- */
 function toast(msg, ms){
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('on');
+  t.textContent = tradTexte(msg); t.classList.add('on');
   clearTimeout(t.__t); t.__t = setTimeout(() => t.classList.remove('on'), ms || 2800);
 }
 function celebrate(level){
   const host = document.getElementById('celebrate');
   if(!host) return;
-  const colors = ['#F5A623','#F2603C','#4B63E8','#2F9E68','#C238B0','#0E8F84','#8892FF'];
+  const colors = ['#F59E0B','#F2603C','#4F46E5','#2F9E68','#C026D3','#0D9488','#818CF8'];
   const n = level >= 2 ? 56 : 22;
   for(let i=0;i<n;i++){
     const el = document.createElement('i');
@@ -2803,7 +3514,7 @@ function celebrate(level){
 }
 function toastBig(msg){
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('on','big');
+  t.textContent = tradTexte(msg); t.classList.add('on','big');
   clearTimeout(t.__t); t.__t = setTimeout(() => t.classList.remove('on','big'), 3200);
 }
 function blockOfTask(tid){ return state.blocks.find(b => b.tasks.some(t => t.id === tid)); }
@@ -2819,6 +3530,7 @@ function checkGoalReached(prev){
 
 function openModal(html){
   document.getElementById('modal').innerHTML = '<div class="modal-wrap" data-act="modal:close"><div class="modal">'+html+'</div></div>';
+  traduireDOM();
 }
 function closeModal(){ document.getElementById('modal').innerHTML = ''; }
 
@@ -2995,13 +3707,38 @@ document.addEventListener('click', function(e){
     toast((n > 0 ? '+' : '') + n + ' min · ' + hm(nt));
     return;
   }
+  if(act === 'move:confirm'){
+    const r = function(k){ const e = document.getElementById(k); return e ? e.value : ''; };
+    const t = parseTime(r('mvStart'));
+    const dur = clamp(parseInt(r('mvDur'), 10) || 30, 5, 240);
+    if(t === null){ toast('Heure invalide'); return; }
+    appliquerDeplacement(id, t, dur);
+    return;
+  }
+  if(act === 'move:pick'){
+    const b = state.blocks.find(x => x.id === id); if(!b) return;
+    modalDeplacement(id, b.start, b.end);
+    return;
+  }
+  if(act === 'block:skip'){
+    const b = state.blocks.find(x => x.id === id); if(!b) return;
+    b.tasks.forEach(function(t){ state.skipped[t.id] = true; delete state.done[t.id]; });
+    state.bub = null; state.sel = id;
+    save(); render();
+    toast('Bloc marqué non fait — le réel le signalera en rouge', 3400);
+    return;
+  }
   if(act === 'task' || act === 'task:done'){
     const b = blockOfTask(id);
     if(!b) return;
     const wasAll = blockStats(b).all;
     const prevGoals = snapshotGoals();
-    if(act === 'task:done'){ state.done[id] = true; delete state.skipped[id]; }
-    else { state.done[id] = !state.done[id]; delete state.skipped[id]; }
+    state.doneAt = state.doneAt || {};
+    if(act === 'task:done'){ state.done[id] = true; delete state.skipped[id]; state.doneAt[id] = Date.now(); }
+    else {
+      state.done[id] = !state.done[id]; delete state.skipped[id];
+      if(state.done[id]) state.doneAt[id] = Date.now(); else delete state.doneAt[id];
+    }
     save();
     const isDone = !!state.done[id];
     const nowAll = blockStats(b).all;
@@ -3014,9 +3751,26 @@ document.addEventListener('click', function(e){
     return;
   }
   if(act === 'task:skip'){
+    const bb = blockOfTask(id);
+    const etaitClose = bb && bb.id === state.bub;
     state.skipped[id] = true; delete state.done[id];
-    save(); render();
-    toast('Marquée non faite — le score reste honnête');
+    if(state.doneAt) delete state.doneAt[id];
+    save();
+    if(etaitClose) state.bub = bb.id;   /* la bulle reste ouverte pour enchaîner */
+    render();
+    toast('Tâche marquée non faite — le score reste honnête');
+    return;
+  }
+  if(act === 'task:undo'){
+    if(!state.done[id] && !state.skipped[id]) return;
+    const bb = blockOfTask(id);
+    const etaitClose = bb && bb.id === state.bub;
+    delete state.done[id]; delete state.skipped[id];
+    if(state.doneAt) delete state.doneAt[id];
+    save();
+    if(etaitClose) state.bub = bb.id;
+    render();
+    toast('Tâche annulée — à refaire', 2600);
     return;
   }
   if(act === 'block:all'){
@@ -3067,10 +3821,10 @@ document.addEventListener('click', function(e){
     const skill = document.getElementById('ngSkill').value;
     const weekly = parseInt(document.getElementById('ngWeekly').value,10) || 3;
     const hz = parseInt(document.getElementById('ngHorizon').value,10) || 3;
-    const colors = { anglais:'#4B63E8', workout:'#F2603C', communication:'#C238B0', business:'#0E8F84', perso:'#9AA3AE' };
+    const colors = { anglais:'#4F46E5', workout:'#F2603C', communication:'#C026D3', business:'#0D9488', perso:'#64748B' };
     const icons = { anglais:'book', workout:'dumbbell', communication:'mic', business:'target', perso:'spark' };
     state.goals.push({ key:'g_'+uid(), title:title, sub:'objectif personnalisé', icon:icons[skill]||'spark',
-      color:colors[skill]||'#9AA3AE', weekly:weekly, unit:'sessions', global:0, weekBase:0,
+      color:colors[skill]||'#64748B', weekly:weekly, unit:'sessions', global:0, weekBase:0,
       actions:['1 session planifiée par jour','Suivi automatique dans le cercle'], level:'—',
       horizon: dateKey(addMonths(new Date(), hz)) });
     save(); closeModal(); render(); toast('Objectif ajouté'); return;
@@ -3092,7 +3846,7 @@ document.addEventListener('click', function(e){
     if(!label){ toast('Donne un intitulé'); return; }
     const t = parseTime(document.getElementById('nbTime').value) || 900;
     const d = parseInt(document.getElementById('nbDur').value,10) || 45;
-    state.config.custom.push({ id:'c_'+uid(), label:label, t:t, dur:d, icon:'spark', color:'#9AA3AE' });
+    state.config.custom.push({ id:'c_'+uid(), label:label, t:t, dur:d, icon:'spark', color:'#64748B' });
     rebuild(true); closeModal(); render(); return;
   }
   if(act === 'res:filter'){ state.resFilter = id; render(); return; }
@@ -3130,8 +3884,47 @@ document.addEventListener('click', function(e){
     else toast('Utilise le menu du navigateur : « Installer » / « Sur l’écran d’accueil »', 3600);
     return;
   }
+  if(act === 'lang:toggle'){
+    state.lang = (langue() === 'ar') ? 'fr' : 'ar';
+    store.set(LANG_KEY, state.lang);
+    save();
+    appliquerLangue();
+    render();
+    toast(state.lang === 'ar' ? 'العربية — تم تفعيل اللغة' : 'Français rétabli');
+    return;
+  }
+  if(act === 'ring:set'){
+    state.ringStyle = (id === 'plat') ? 'plat' : 'relief';
+    appliquerStyle();
+    save(); render();
+    toast(state.ringStyle === 'plat'
+      ? (langue()==='ar' ? 'دائرة مسطحة ونتية' : 'Cercle net et plat')
+      : (langue()==='ar' ? 'دائرة بحجم ناعم' : 'Cercle en relief doux'));
+    return;
+  }
+  if(act === 'lang:set'){
+    state.lang = (id === 'ar') ? 'ar' : 'fr';
+    store.set(LANG_KEY, state.lang);
+    save(); appliquerLangue(); render();
+    return;
+  }
   if(act === 'auth:open'){ state.view = 'compte'; state.bub = null; AUTH.msg = ''; AUTH.err = false; render(); return; }
   if(act === 'auth:mode'){ AUTH.mode = (id === 'creer' ? 'creer' : 'connexion'); AUTH.msg = ''; AUTH.err = false; render(); focusAuth(); return; }
+  if(act === 'auth:google'){
+    const cg = cloud();
+    if(!cg || !cg.connexionGoogle){ AUTH.err = true; AUTH.msg = 'Firebase n’est pas configuré sur cette version.'; render(); return; }
+    AUTH.busy = true; AUTH.err = false; AUTH.msg = ''; render();
+    cg.connexionGoogle().then(function(u){
+      AUTH.busy = false;
+      if(u){ AUTH.msg = ''; state.firstRun = false; }
+      render();
+    }).catch(function(e){
+      AUTH.busy = false; AUTH.err = true;
+      AUTH.msg = cg.messageErreur ? cg.messageErreur(e) : String(e.message || e);
+      render();
+    });
+    return;
+  }
   if(act === 'auth:magic'){
     const c0 = cloud(); if(!c0){ toast('Firebase n’est pas configuré'); return; }
     const mail = String(AUTH.email || '').trim();
@@ -3215,6 +4008,17 @@ document.addEventListener('click', function(e){
   }
 
   /* ---- onboarding ---- */
+  if(act === 'ob:profil'){
+    const pr = PROFILS.find(function(x){ return x.k === id; });
+    if(!pr) return;
+    state.ob.profil = id;
+    state.ob.goals = pr.goals.slice();
+    pr.goals.forEach(function(k){ if(!state.ob.levels[k]){ const g = GOAL_PRESETS.find(x => x.key === k); state.ob.levels[k] = g.levels[0]; } if(!state.ob.horizons[k]) state.ob.horizons[k] = 3; });
+    state.ob.blocks = pr.blocks.slice();
+    render();
+    toast('Profil « ' + pr.l + ' » appliqué — ' + pr.goals.length + ' objectifs, ' + pr.blocks.length + ' blocs');
+    return;
+  }
   if(act === 'ob:toggle'){ state.ob[id] = !state.ob[id]; render(); return; }
   if(act === 'ob:chrono'){ state.ob.chrono = id; render(); return; }
   if(act === 'ob:prayer'){ state.ob.prayers[id].on = !state.ob.prayers[id].on; render(); return; }
@@ -3389,6 +4193,7 @@ if(!cloud()){
     if(!CLOUD.pret){ CLOUD.pret = false; const c = cloud(); if(c) window.dispatchEvent(new CustomEvent('pulse:cloud-pret')); }
   }, 2500);
 }
+appliquerLangue();
 render();
 
 </script>

@@ -147,6 +147,22 @@ Manipulation directe :
 Un bloc déplacé à la main est **ancré** (`anchor`) : il garde sa place au recalcul suivant,
 au lieu d'être replacé par le moteur. L'ancre tombe dès qu'on change son heure dans Config.
 
+## Le cercle du réel : trois couleurs, une question
+
+L'anneau extérieur ne raconte plus une progression, il répond à une seule question :
+**le plan a-t-il été respecté ?**
+
+| Couleur | Signification |
+|---|---|
+| **Vert** | bloc fait, à l'heure, sans déplacement |
+| **Jaune** | bloc déplacé, ou fait **après** l'heure prévue |
+| **Rouge** | créneau passé, bloc non terminé |
+| Béton clair | en cours, pas encore terminé |
+
+Le « fait en retard » vient de `state.doneAt` : chaque tâche cochée est horodatée, et si la
+coche arrive après la fin du bloc, le bloc passe en jaune. Le statut est aussi écrit dans
+l'infobulle de chaque arc, et une légende sous le cercle rappelle les trois couleurs.
+
 ## Lire l'heure, pas seulement le score
 
 Le centre du cercle affiche **l'heure courante** (« IL EST 20:16 »), le score en dessous
@@ -185,6 +201,22 @@ match /goals/{goalId} {
 Les lectures sont désormais des règles **séparées** des écritures, et `charger()` isole chaque
 document : un document refusé n'annule plus la récupération des autres. Le client retente
 trois fois (le jeton Firestore arrive parfois juste après la connexion).
+
+## Gestes et bulle
+
+- **Toucher** un segment ouvre la bulle (le clic fonctionne à nouveau : la capture du pointeur
+  n'est plus prise au `pointerdown`, elle l'est seulement quand le glissement démarre).
+- **Glisser** un segment n'applique plus rien directement : une fenêtre demande confirmation
+  (« Déplacer de 07:50–08:20 vers 21:30 ? »), avec annulation.
+- Dans la bulle : `Déplacer` (nouvelle heure + durée) et `Non fait` (marque tout le bloc comme
+  non fait, pour un score honnête).
+
+## Ressources et profil
+
+- La vue Ressources classe les contenus selon tes **objectifs actifs** (échéance la plus proche
+  d'abord) et affiche un bloc « Recommandé pour toi » + un badge « objectif » sur les cartes liées.
+- À l'étape 7 de l'inscription, un choix de **profil** (Étudiant, Salarié, Indépendant,
+  Parent) coche d'un coup les objectifs et les blocs qui vont avec.
 
 ## Connexion
 
@@ -240,6 +272,70 @@ Fond **dégradé multi-halos** (ambre → indigo → menthe → corail) avec gra
 (`backdrop-filter`), texte encre. Une teinte = une famille de blocs : travail `#3B4FBF`, anglais `#4B63E8`,
 prières `#2F9E68`, repas `#C98246`, sport `#F2603C`, communication `#C238B0`, routine `#F5A623`.
 Le dégradé chaud (`#FFAE33 → #FF4D5A`) est réservé à l'action et à la récompense.
+
+---
+
+## Centre du cercle
+
+Le cadran de score et le filet circulaire qui entouraient l'heure ont ete retires (v16.2) :
+le pourcentage est deja ecrit sous l'heure, le cercle interieur n'apportait rien. Le centre
+ne garde que l'heure, le score, l'avancement des taches et le bloc en cours ; la main de
+l'heure actuelle a ete raccourcie pour ne pas entrer dans la zone de texte.
+
+
+---
+
+## Style du cercle : deux directions visuelles
+
+Le cercle se presente de deux facons, au choix dans **Config -> Style du cercle**
+(`state.ringStyle`, memorise avec le reste, `body.ring-plat`) :
+
+- **Relief doux** (defaut) — piste en degrade (`#F5F0E6 -> #E4DACA`), un vernis
+  lumineux en haut a gauche et une ombre legere en bas a droite (`ring-gloss`),
+  segments qui pulsent (`pulseBeat`), halo sur le bloc en cours.
+- **Net et plat** — aplats purs, chaque bloc separe par un filet blanc de 1,8 px,
+  pas de vernis, pas de pulsation, selection soulignee par un contour encre.
+  Plus lisible de loin, plus « tableau de bord ».
+
+Le hub (heure, score, taches, bloc en cours) est identique dans les deux styles.
+
+## Bulle : annuler tache par tache
+
+Chaque ligne de tache de la bulle porte sa propre sortie, a droite (a gauche en arabe) :
+
+- tache **faite** ou **non faite** -> bouton `↻` **Annuler** : `state.done`, `state.skipped`
+  et `state.doneAt` sont effaces, la tache repasse « a faire », le score et l'anneau du
+  reel se recalculent, la bulle **reste ouverte** pour enchainer.
+- tache **a faire** -> bouton `✕` **Non fait** : la tache passe en `skipped` sans fermer la bulle.
+
+Les actions de bloc (`Deplacer`, `Non fait`, `Tout fait`) restent en bas de la bulle.
+Messages : « Tache annulee — a refaire », « Tache marquee non faite — le score reste honnete ».
+---
+
+## Langue : francais / arabe
+
+Pulse parle **francais** et **arabe**. Le bouton rond en haut a droite (`FR` / `ع`) bascule
+l'interface d'un clic, l'ecran Compte et l'etape 7 de l'onboarding proposent le meme choix
+(`Francais` / `العربية`). Le choix est memorise dans `localStorage` (`pulse.lang`) : il survit
+au rechargement, a la reinitialisation et au premier lancement, avant meme que le compte existe.
+
+- `document.documentElement` recoit `lang` et `dir` (`rtl` en arabe) et `body.ar` change la
+  typographie (Naskh / Segoe UI) et les alignements.
+- La traduction s'applique **apres le rendu**, sur les nœuds de texte (`traduireDOM()`), via le
+  dictionnaire `AR` et les regles `AR_REGLES` (formats dynamiques : `3 / 5 taches`, `J-90`,
+  `06:30 -> 07:00`, `1 bloc(s) ne rentrent pas aujourd'hui`...). Une chaine absente du dictionnaire
+  reste en francais : rien ne casse, on peut enrichir le dictionnaire sans toucher au reste.
+- Les nombres, heures, fractions et pourcentages sont isoles en Unicode (LRI/PDI) pour rester
+  lisibles de gauche a droite dans une phrase arabe.
+- Les modales et les toasts passent aussi par `tradTexte()` : deplacer un bloc, marquer non fait,
+  ajouter une tache s'affichent en arabe.
+- Les dates suivent la locale `ar-MA` (`الجمعة، 18 دجنبر`).
+
+Ecrans verifies en arabe : aujourd'hui, cercle + bulle + legende du reel, deplacement de bloc,
+objectifs, ressources, suivi, config, compte / connexion / creation de compte, onboarding 1 a 9.
+Captures : `shots/D1-ar-desk.png`, `D2-ar-mob.png`, `D3-ar-suivi.png`, `D4-ar-config.png`,
+`D5-ar-onboarding.png`, `D6-ar-compte.png`, `D7-ar-modale.png`, `D8-ar-jour-genere.png`.
+
 
 ---
 
