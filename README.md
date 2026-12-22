@@ -285,6 +285,41 @@ l'heure actuelle a ete raccourcie pour ne pas entrer dans la zone de texte.
 
 ---
 
+## Notifications (etape 1 : autorisation + abonnement)
+
+Pulse peut notifier le telephone. Trois briques, livrees par etapes.
+
+**Etape 1 — faite (v17.2)**
+
+- `sw.js` : handlers `push` et `notificationclick`. Regle Apple respectee : **chaque push affiche
+  une notification**, avec un repli minimal si le payload est illisible (sinon Safari revoque
+  l'abonnement). Le tap ramene dans l'app (`postMessage` puis `clients.openWindow`).
+- `app.js` : `PUSH.vapid` (cle publique), `notifEtat()`, `estIOS()`, `estInstallee()`,
+  `activerPush()` (permission demandee **dans le tap**), `desactiverPush()`, `testerNotification()`.
+- `index.html` / Config : carte **Notifications du telephone** avec l'etat
+  (pas encore activees / permission accordee / activees / bloquees / installation requise sur
+  iPhone) et deux boutons : *Activer les notifications*, *Envoyer un test*.
+- L'abonnement (endpoint + cles) est garde dans `state.push` et donc dans `localStorage` ;
+  il partira vers l'emetteur a l'etape 2.
+
+Regles de plateforme : Android (Chrome) fonctionne installe ou en onglet ; **iPhone uniquement
+dans l'app ajoutee a l'ecran d'accueil** (iOS 16.4+), permission depuis un tap, chaque push doit
+afficher une notification. Rien de tout cela ne demande de compte Apple payant.
+
+**Etape 2 — a faire : l'emetteur Cloudflare Worker (gratuit, precision 1 minute)**
+
+1. Cle privee VAPID : `worker/vapid-private.txt` (ignore par git, present dans le zip).
+2. `npx wrangler login`, puis `npx wrangler kv namespace create PULSE_KV`.
+3. Secrets : `npx wrangler secret put VAPID_PRIVATE` et `VAPID_PUBLIC`.
+4. Cron `* * * * *` : l'app envoie au Worker les **horodatages exacts** des 7 prochains jours,
+   le Worker tire quand l'heure est passee. Aucun calcul de fuseau cote serveur
+   (Casablanca, Ramadan, blocs deplaces sont deja resolus dans l'app).
+
+**Etape 3 — les regles produit** : brancher les 4 reglages existants (matin, bloc suivant -10 min,
+prieres -5 min, revue du soir), plafond ~6 notifications par jour, silence la nuit, message dans la
+langue active.
+---
+
 ## Style du cercle : deux directions visuelles
 
 Le cercle se presente de deux facons, au choix dans **Config -> Style du cercle**

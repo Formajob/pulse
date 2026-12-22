@@ -19,3 +19,6 @@ Thumbs.db
 # mais on garde les artefacts temporaires hors du dépôt :
 tmp/
 *.bak
+
+# Cle privee VAPID (etape 2 : Cloudflare)
+worker/vapid-private.txt

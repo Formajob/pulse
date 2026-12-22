@@ -594,6 +594,12 @@ const store = (function(){
   };
 })();
 const STORE_KEY = 'pulse.state.v1';
+/* Cle publique VAPID (paire generee pour pulse.acx.ma ; la cle privee vit dans
+   worker/vapid-private.txt et ira dans les secrets Cloudflare a l'etape 2). */
+const PUSH = {
+  vapid: 'BOL1Lmzt3H8AOJivEzq9gbkUVG3HnZ8TRv1XQtvLZO8kakqEH0AC-BD9r_crpQ4hJhRZuY8a7fw9tkAB7QzHnFo',
+  endpoint: ''          /* rempli a l'etape 2 : https://pulse-push.<compte>.workers.dev */
+};
 const LANG_KEY = 'pulse.lang';
 
 /* ---------- 4. Utilitaires ---------- */
@@ -681,7 +687,7 @@ function defaultConfig(){
 }
 function freshState(){
   return {
-    view:'today', onboarded:false, sel:null, bub:null, intro:false, resFilter:'all', showReal:true, lang:'fr', ringStyle:'relief',
+    view:'today', onboarded:false, sel:null, bub:null, intro:false, resFilter:'all', showReal:true, lang:'fr', ringStyle:'relief', push:null,
     user:{ prenom:'', nom:'', tel:'', email:'', ville:'Casablanca' },
     config: defaultConfig(),
     goals:[], blocks:[], done:{}, skipped:{}, resDone:{}, reports:[], history:{},
@@ -1413,6 +1419,134 @@ function render(){
   }
   traduireDOM();
   tickNow();
+}
+
+
+/* ---------- Notifications push ----------
+   Trois contraintes a respecter, sinon rien ne marche :
+   1. la permission se demande DANS le geste de l'utilisateur (un tap), pas au chargement ;
+   2. sur iPhone, uniquement dans l'app installee (ecran d'accueil, iOS 16.4+) ;
+   3. chaque push doit produire une notification visible (sinon Apple revoque l'abonnement). */
+function estIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function estInstallee(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    navigator.standalone === true;
+}
+function pushSupporte(){
+  return ('serviceWorker' in navigator) && ('Notification' in window) && ('PushManager' in window);
+}
+function notifEtat(){
+  if(!('Notification' in window)) return 'indisponible';
+  if(estIOS() && !estInstallee()) return 'ios-onglet';
+  if(!pushSupporte()) return 'indisponible';
+  if(Notification.permission === 'denied') return 'refusees';
+  if(Notification.permission === 'granted') return state.push && state.push.sub ? 'actives' : 'autorisees';
+  return 'a-demander';
+}
+function urlB64ToUint8Array(base64){
+  const pad = '='.repeat((4 - base64.length % 4) % 4);
+  const b64 = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(b64);
+  const out = new Uint8Array(raw.length);
+  for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+/* Appelee depuis un clic : on demande la permission tout de suite, avant tout autre await. */
+function activerPush(){
+  const etat = notifEtat();
+  if(etat === 'indisponible'){ toast('Ton navigateur ne gère pas les notifications', 3200); return; }
+  if(etat === 'ios-onglet'){ toast('Sur iPhone : Partager → Sur l’écran d’accueil, puis ouvre Pulse depuis l’icône', 5200); return; }
+  if(etat === 'refusees'){ toast('Notifications bloquées — à réactiver dans les réglages du navigateur', 4200); return; }
+  let demande;
+  try { demande = Notification.requestPermission(); }
+  catch(e){ toast('Impossible de demander la permission', 3200); return; }
+  Promise.resolve(demande).then(function(perm){
+    if(perm !== 'granted'){ toast('Notifications refusées', 3200); render(); return; }
+    return navigator.serviceWorker.ready.then(function(reg){
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(PUSH.vapid) })
+        .then(function(sub){
+          state.push = { sub: sub.toJSON(), at: Date.now(), endpoint: sub.endpoint };
+          save(); render();
+          toast('Notifications activées sur cet appareil', 3000);
+          if(langue() === 'ar') toast('تم تفعيل الإشعارات على هذا الجهاز', 3000);
+        })
+        .catch(function(){
+          /* abonnement pousse impossible (reseau, push service) : la permission reste acquise */
+          state.push = { sub: null, at: Date.now(), permission: 'granted' };
+          save(); render();
+          toast('Permission accordée — l’envoi sera branché à l’étape 2', 4200);
+        });
+    });
+  }).catch(function(){});
+}
+function desactiverPush(){
+  const reg = navigator.serviceWorker && navigator.serviceWorker.ready;
+  if(reg && reg.then){
+    reg.then(function(r){ return r.pushManager.getSubscription(); })
+      .then(function(sub){ if(sub) return sub.unsubscribe(); })
+      .catch(function(){});
+  }
+  state.push = null; save(); render();
+  toast('Notifications coupées sur cet appareil', 3000);
+}
+function testerNotification(){
+  if(!('Notification' in window) || Notification.permission !== 'granted'){
+    toast('Autorise d’abord les notifications', 3000); return;
+  }
+  navigator.serviceWorker.ready.then(function(reg){
+    const ar = langue() === 'ar';
+    return reg.showNotification(ar ? 'Pulse · اختبار' : 'Pulse · test', {
+      body: ar ? 'هكذا سيظهر تذكير الفترة القادمة.' : 'Voilà à quoi ressemblera ton rappel « bloc suivant » à 09:50.',
+      icon: './icons/icon-192.png', badge: './icons/icon-192.png',
+      tag: 'pulse-test', lang: ar ? 'ar' : 'fr', dir: ar ? 'rtl' : 'ltr',
+      data: { url: './' }
+    });
+  }).then(function(){ toast('Notification de test envoyée', 2600); })
+   .catch(function(){ toast('Ton navigateur a refusé l’affichage du test', 3200); });
+}
+function pushCardHTML(){
+  const etat = notifEtat();
+  const libre = { 'a-demander':'Pas encore activées', 'autorisees':'Permission accordée', 'actives':'Activées sur cet appareil' }[etat] || '';
+  const ar = langue() === 'ar';
+  const texte = (ar ? {
+    'a-demander' : 'تذكير الصباح، الفترة القادمة قبل 10 دقائق، الصلوات، ومراجعة المساء. إشعار واحد لكل تذكير، ولا شيء في الليل.',
+    'autorisees' : 'تم منح الإذن. زر الاختبار يعرض إشعاراً فوراً.',
+    'actives'    : 'هذا الجهاز مشترك. أول إرسال سينطلق بعد ربط المُرسل (الخطوة 2).',
+    'refusees'   : 'الإشعارات محجوبة لـ Pulse. أعد تفعيلها من إعدادات المتصفح ثم ارجع إلى هنا.',
+    'ios-onglet' : 'على آيفون، التطبيقات المثبتة فقط يمكنها الإشعار: مشاركة → «إضافة إلى الشاشة الرئيسية»، ثم افتح Pulse من الأيقونة.',
+    'indisponible': 'هذا المتصفح لا يدعم الإشعارات (أو افتح Pulse عبر HTTPS / كتطبيق مثبت).'
+  } : {
+    'a-demander' : 'Rappel du matin, bloc suivant 10 min avant, prières, revue du soir. Une notification par rappel, jamais dans la nuit.',
+    'autorisees' : 'Permission accordée. Le bouton de test affiche une notification tout de suite.',
+    'actives'    : 'Cet appareil est abonné. Le premier envoi partira dès que l’émetteur sera branché (étape 2).',
+    'refusees'   : 'Les notifications sont bloquées pour Pulse. Réactive-les dans les réglages du navigateur (cadenas / site), puis reviens ici.',
+    'ios-onglet' : 'Sur iPhone, seules les apps installées peuvent notifier : Partager → « Sur l’écran d’accueil », puis ouvre Pulse depuis l’icône.',
+    'indisponible': 'Ce navigateur ne gère pas les notifications (ou ouvre Pulse en HTTPS / en app installée).'
+  })[etat] || '';
+  return '<div class="card pad" id="pushCard">' +
+    '<p class="kicker">' + (ar ? 'إشعارات الهاتف' : 'Notifications du téléphone') + '</p>' +
+    '<div class="push-row">' +
+      '<span class="push-dot ' + etat + '"></span>' +
+      '<b>' + (ar ? (etat === 'actives' ? 'مفعّلة' : etat === 'refusees' ? 'محجوبة' : etat === 'ios-onglet' ? 'التثبيت مطلوب' : 'غير مفعّلة')
+                  : (libre || (etat === 'refusees' ? 'Bloquées' : etat === 'ios-onglet' ? 'Installation requise' : 'Indisponible'))) + '</b>' +
+    '</div>' +
+    '<p class="g-sub" style="margin:6px 0 12px">' + texte + '</p>' +
+    ((etat === 'a-demander' || etat === 'autorisees' || etat === 'actives')
+      ? '<div class="push-acts">' +
+          (etat === 'a-demander'
+            ? '<button class="btn dark" data-act="push:on" style="flex:1;justify-content:center">' + icon('bell',15) + ' ' + (ar ? 'تفعيل الإشعارات' : 'Activer les notifications') + '</button>'
+            : '<button class="btn dark" data-act="push:test" style="flex:1;justify-content:center">' + icon('bell',15) + ' ' + (ar ? 'إرسال اختبار' : 'Envoyer un test') + '</button>') +
+          (etat !== 'a-demander'
+            ? '<button class="btn ghost" data-act="push:off" style="justify-content:center">' + (ar ? 'تعطيل' : 'Désactiver') + '</button>'
+            : '') +
+        '</div>'
+      : (etat === 'ios-onglet'
+          ? '<button class="btn ghost" data-act="app:install" style="width:100%;justify-content:center">' + icon('download',14) + ' ' + (ar ? 'كيف أثبّت Pulse' : 'Comment installer Pulse') + '</button>'
+          : '')) +
+  '</div>';
 }
 
 /* ---------- 9. Cercle ---------- */
@@ -2412,6 +2546,8 @@ function cfgHTML(){
         ? 'اللغة العربية. يمكنك العودة إلى الفرنسية في أي وقت.'
         : 'Version arabe disponible : tout l’écran passe en arabe, de droite à gauche.')+'</p>' +
     '</div>' +
+    /* notifications */
+    pushCardHTML() +
     /* style du cercle */
     '<div class="card pad" id="ringCard">' +
       '<p class="kicker">' + (langue()==='ar' ? 'شكل الدائرة' : 'Style du cercle') + '</p>' +
@@ -3063,6 +3199,9 @@ document.addEventListener('click', function(e){
     toast(state.lang === 'ar' ? 'العربية — تم تفعيل اللغة' : 'Français rétabli');
     return;
   }
+  if(act === 'push:on'){ activerPush(); return; }
+  if(act === 'push:off'){ desactiverPush(); return; }
+  if(act === 'push:test'){ testerNotification(); return; }
   if(act === 'ring:set'){
     state.ringStyle = (id === 'plat') ? 'plat' : 'relief';
     appliquerStyle();
@@ -3293,6 +3432,16 @@ document.addEventListener('keydown', function(e){
 });
 
 window.addEventListener('resize', function(){ if(state.bub) positionBubble(); });
+/* Un tap sur une notification ramene dans l'app sur la bonne vue */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('message', function(e){
+    const d = e.data || {};
+    if(d.pulse === 'open'){
+      state.view = 'today'; state.bub = null;
+      render();
+    }
+  });
+}
 
 /* ---------- 17 bis. PWA : service worker + installation ---------- */
 let deferredInstall = null;

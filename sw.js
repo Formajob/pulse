@@ -1,5 +1,5 @@
 /* Pulse — service worker minimal : app shell hors-ligne */
-const VERSION = 'pulse-v17-1';
+const VERSION = 'pulse-v17-2';
 const SHELL = [
   './',
   './index.html',
@@ -47,5 +47,48 @@ self.addEventListener('fetch', (e) => {
       }
       return res;
     }).catch(() => hit))
+  );
+});
+
+/* ---------- Notifications push ----------
+   Regle Apple : chaque push DOIT produire une notification visible, sinon Safari
+   revoque l'abonnement. On affiche donc toujours quelque chose, meme en cas d'erreur. */
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; }
+  catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+
+  const titre = d.title || 'Pulse';
+  const options = {
+    body: d.body || 'Ta journee t attend.',
+    icon: d.icon || './icons/icon-192.png',
+    badge: './icons/icon-192.png',
+    tag: d.tag || 'pulse',
+    renotify: !!d.tag,
+    lang: d.lang || 'fr',
+    dir: d.lang === 'ar' ? 'rtl' : 'ltr',
+    requireInteraction: false,
+    data: { url: d.url || './' }
+  };
+
+  event.waitUntil(
+    self.registration.showNotification(titre, options).catch(() => {
+      /* repli : une notification minimale est mieux que rien (iOS) */
+      return self.registration.showNotification('Pulse', { body: 'Nouveau rappel', data: { url: './' } });
+    })
+  );
+});
+
+/* Clic sur la notification : on rouvre l'app sur la bonne vue */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const cible = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ('focus' in c) { c.postMessage({ pulse: 'open', url: cible }); return c.focus(); }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(cible);
+    })
   );
 });

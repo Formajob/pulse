@@ -820,6 +820,18 @@ body.ring-plat .gap path{stroke-dasharray:none;opacity:1}
 body.ring-plat .hr-tick{opacity:.6}
 body.ring-plat .nowhand line{stroke-width:1.5}
 body.ring-plat .hub-next{background:#fff;border-color:#E4DBCB}
+
+/* ---------- notifications ---------- */
+.push-row{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:13.5px}
+.push-row b{font-weight:600;color:var(--ink)}
+.push-dot{width:8px;height:8px;border-radius:999px;background:#C9C1B2;flex:0 0 auto;box-shadow:0 0 0 3px rgba(16,22,30,.04)}
+.push-dot.actives{background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.push-dot.autorisees{background:#F0B429;box-shadow:0 0 0 3px rgba(240,180,41,.15)}
+.push-dot.refusees,.push-dot.indisponible{background:#EF4444;box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+.push-dot.ios-onglet{background:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+.push-acts{display:flex;gap:8px;flex-wrap:wrap}
+.push-acts .btn{white-space:nowrap}
+[dir="rtl"] .push-row{direction:rtl}
 </style>
 </head>
 <body>
